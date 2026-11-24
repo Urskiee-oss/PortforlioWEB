@@ -272,14 +272,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   }
                 }}
                 aria-label={`Open featured project: ${featuredEntry.item.title}`}
-                className="group relative aspect-[16/10.4] cursor-pointer overflow-hidden rounded-[22px] border border-[var(--line-strong)] bg-[var(--surface)] shadow-[var(--shadow-lg)] transition-all duration-500 hover:-translate-y-1 hover:border-[var(--accent-line)] sm:col-span-2"
+                className="group relative aspect-[16/10.4] cursor-pointer overflow-hidden rounded-[22px] border border-[var(--line-strong)] bg-[var(--surface)] shadow-[var(--shadow-lg)] transition-colors duration-300 hover:border-[var(--accent-line)] sm:col-span-2"
               >
                 <SmartMediaThumb
                   src={getImmediateThumb(featuredEntry.item).thumbUrl}
                   vimeoSource={getImmediateThumb(featuredEntry.item).vimeoSource}
                   alt={featuredEntry.item.title}
                   priority
-                  className="transition-transform duration-700 group-hover:scale-105"
                 />
 
                 <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-10 flex items-center justify-between gap-2">
@@ -357,14 +356,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     }
                   }}
                   aria-label={`Inspect ${secondaryEntry.item.title}`}
-                  className="group relative aspect-[16/10] cursor-pointer overflow-hidden rounded-[22px] border border-[var(--line-strong)] bg-[var(--surface)] shadow-[var(--shadow-lg)] transition-all duration-500 hover:-translate-y-1 hover:border-[var(--accent-line)] sm:aspect-[4/3.15]"
+                  className="group relative aspect-[16/10] cursor-pointer overflow-hidden rounded-[22px] border border-[var(--line-strong)] bg-[var(--surface)] shadow-[var(--shadow-lg)] transition-colors duration-300 hover:border-[var(--accent-line)] sm:aspect-[4/3.15]"
                 >
                   <SmartMediaThumb
                     src={getImmediateThumb(secondaryEntry.item).thumbUrl}
                     vimeoSource={getImmediateThumb(secondaryEntry.item).vimeoSource}
                     alt={secondaryEntry.item.title}
                     className={clsx(
-                      'transition-transform duration-700 group-hover:scale-105',
                       secondaryEntry.item.mediaType === 'video' && 'brightness-125 contrast-105',
                     )}
                   />

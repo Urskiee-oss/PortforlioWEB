@@ -35,7 +35,7 @@ interface PortfolioGridSectionProps {
 }
 
 const CATEGORY_NOTES: Record<'all' | PortfolioCategory, string> = {
-  all: 'Switch between the editorial Bento grid, sprocketed 35mm Filmstrip reel, or Director’s Archive Index. Hover multi-frame sets to scrub.',
+  all: 'Switch between the editorial Bento grid, sprocketed 35mm Filmstrip reel, or Director’s Archive Index. Click any project to open the viewer & contact sheet.',
   photography:
     'Live concert coverage, street portraiture, and editorial series captured with natural tonal depth.',
   videography:
@@ -64,27 +64,7 @@ const BentoProjectCard: React.FC<BentoCardProps> = ({
   onOpenProject,
 }) => {
   const slides = useMemo(() => getProjectSlides(item), [item]);
-  const previewFrames = useMemo(() => {
-    const imgs = slides.filter((s) => s.type === 'image' && s.src);
-    if (imgs.length <= 1) return [];
-    const maxPreview = Math.min(5, imgs.length);
-    const step = (imgs.length - 1) / (maxPreview - 1);
-    const picked: string[] = [];
-    for (let k = 0; k < maxPreview; k++) {
-      const s = imgs[Math.round(k * step)];
-      if (s?.src) picked.push(resolveAssetUrl(s.src));
-    }
-    return picked;
-  }, [slides]);
-
-  const [scrubIdx, setScrubIdx] = useState<number>(0);
-  const [hovering, setHovering] = useState<boolean>(false);
-
   const thumbInfo = getImmediateThumb(item);
-  const activePreviewUrl =
-    hovering && previewFrames.length > 1 && scrubIdx > 0
-      ? previewFrames[scrubIdx]
-      : thumbInfo.thumbUrl;
 
   const hasCompare = Boolean(item.beforeSrc && item.afterSrc);
   const isVideo = item.mediaType === 'video' || slides[0]?.type === 'video';
@@ -102,11 +82,6 @@ const BentoProjectCard: React.FC<BentoCardProps> = ({
     const y = e.clientY - rect.top;
     e.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}px`);
     e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}px`);
-
-    if (previewFrames.length > 1 && rect.width > 0) {
-      const ratio = Math.max(0, Math.min(0.999, x / rect.width));
-      setScrubIdx(Math.floor(ratio * previewFrames.length));
-    }
   };
 
   return (
@@ -121,23 +96,17 @@ const BentoProjectCard: React.FC<BentoCardProps> = ({
           onOpenProject(globalIndex, 'media');
         }
       }}
-      onPointerEnter={() => setHovering(true)}
-      onPointerLeave={() => {
-        setHovering(false);
-        setScrubIdx(0);
-      }}
       onPointerMove={handlePointerMove}
       aria-label={`${item.title} — ${item.tag}`}
       className={clsx(
-        'spotlight-card group relative cursor-pointer overflow-hidden rounded-[22px] border border-[var(--line)] bg-[var(--bg-elevated)] shadow-[var(--shadow-md)] transition-all duration-500 hover:border-[var(--accent-line)] hover:shadow-[var(--shadow-lg)]',
+        'spotlight-card group relative cursor-pointer overflow-hidden rounded-[22px] border border-[var(--line)] bg-[var(--bg-elevated)] shadow-[var(--shadow-md)] transition-colors duration-300 hover:border-[var(--accent-line)] hover:shadow-[var(--shadow-lg)]',
         spanClass,
       )}
     >
       <SmartMediaThumb
-        src={activePreviewUrl}
-        vimeoSource={scrubIdx === 0 ? thumbInfo.vimeoSource : undefined}
+        src={thumbInfo.thumbUrl}
+        vimeoSource={thumbInfo.vimeoSource}
         alt={item.title}
-        className="transition-transform duration-700 ease-out group-hover:scale-[1.04] group-hover:brightness-90"
       />
 
       {/* Top Badges */}
@@ -235,25 +204,11 @@ const BentoProjectCard: React.FC<BentoCardProps> = ({
                   : 'Inspect frame & breakdown')}
           </span>
 
-          {previewFrames.length > 1 ? (
-            <div className="flex items-center gap-1" aria-hidden="true">
-              {previewFrames.map((_, idx) => (
-                <span
-                  key={idx}
-                  className={clsx(
-                    'h-1 rounded-full transition-all duration-200',
-                    idx === scrubIdx ? 'w-3.5 bg-[#e8c07d]' : 'w-1.5 bg-white/30',
-                  )}
-                />
-              ))}
-            </div>
-          ) : (
-            slides.length > 1 && (
-              <span className="font-mono-tech inline-flex items-center gap-1 text-[10px] text-[#e8c07d]">
-                <Layers className="h-3 w-3" />
-                {slides.length}
-              </span>
-            )
+          {slides.length > 1 && (
+            <span className="font-mono-tech inline-flex items-center gap-1 text-[10px] text-[#e8c07d]">
+              <Layers className="h-3 w-3" />
+              {slides.length}
+            </span>
           )}
         </div>
       </div>
@@ -570,7 +525,7 @@ export const PortfolioGridSection: React.FC<PortfolioGridSectionProps> = ({
             </p>
             <span className="font-mono-tech text-[10.5px] tracking-[0.14em] text-[var(--accent)] uppercase">
               {layoutMode === 'bento'
-                ? 'Hover to scrub frames · Click to open viewer'
+                ? 'Click any card to open viewer & contact sheet'
                 : layoutMode === 'filmstrip'
                   ? '35mm Kodak 5219 Contact Strip · Click any frame'
                   : 'Director’s Archive · Hover row to preview'}
@@ -669,7 +624,6 @@ export const PortfolioGridSection: React.FC<PortfolioGridSectionProps> = ({
                           src={fr.thumbSrc}
                           vimeoSource={fr.vimeoSource}
                           alt={fr.caption}
-                          className="transition-transform duration-500 group-hover:scale-105"
                         />
                         {fr.isVideo && (
                           <span className="absolute inset-0 m-auto grid h-11 w-11 place-items-center rounded-full bg-black/65 text-[#e8c07d] backdrop-blur-sm">

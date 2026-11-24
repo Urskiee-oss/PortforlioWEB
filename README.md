@@ -5,7 +5,7 @@ Cinematic editorial portfolio and built-in **Studio CMS (`/admin`)** for **uri.v
 ## Key Highlights & v2 Architecture
 - **99.8% Smaller Initial Payload:** All 45 high-resolution photographs live as immutable static WebP assets under [`public/assets/uploads/`](public/assets/uploads) instead of a 7.2 MB render-blocking base64 script, shrinking portfolio metadata ([`public/data/site.json`](public/data/site.json)) to **~16 KB**.
 - **Hero Cinema Showreel Engine:** Crossfading Ken Burns showreel across curated wide-format concert & street frames (`reel` mode), plus support for looping background video (`video`), single still (`image`), and minimal solid (`solid`), with Dark Cinema & Warm Archival Light themes.
-- **Smart 12-Column Bento Showcase:** Zero-orphan dynamic column packing, search & discipline filters (`Photography`, `Videography`, `Editing`), radial tungsten-gold pointer spotlight, and **interactive hover frame scrubbing** on multi-photo series.
+- **Smart 12-Column Bento Showcase:** Zero-orphan dynamic column packing, 3-mode gallery switcher (`Bento`, `35mm Reel`, `Director's Index`), search & discipline filters (`Photography`, `Videography`, `Editing`), and radial tungsten-gold pointer spotlight.
 - **Immersive Project Viewer & Contact Sheet:**
   - **Stage Carousel:** Keyboard (`←` / `→`), touch swipe, scrollable filmstrip, Vimeo/YouTube aspect-ratio lock, and **Theater Mode (`F`)**.
   - **Editorial Contact Sheet (`G`):** Inspect 17–24+ frame shoots at a glance (`FIG. 01` … `FIG. 24`) and jump to any frame.

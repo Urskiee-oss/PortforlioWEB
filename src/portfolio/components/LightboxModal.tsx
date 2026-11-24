@@ -571,7 +571,6 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                         <SmartMediaThumb
                           {...getSlideThumbProps(s)}
                           alt={s.caption || `${item.title} frame ${idx + 1}`}
-                          className="transition-transform duration-500 group-hover:scale-105"
                         />
                       </div>
                       <div className="flex items-center justify-between gap-2 px-2.5 py-2">
