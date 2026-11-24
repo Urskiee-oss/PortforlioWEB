@@ -1,26 +1,35 @@
-# uri.visuals — Photography, Videography & Editing Portfolio
+# uri.visuals — Photography, Videography & Post-Production Portfolio (v2)
 
-Minimalist, editorial portfolio website and built-in **Admin Studio** (`/admin`) for **uri.visuals** (Uriel).
+Cinematic editorial portfolio and built-in **Studio CMS (`/admin`)** for **uri.visuals** (Uriel), rebuilt on **Vite 6 + React 19 + TypeScript 5 + Tailwind CSS v4**.
 
-## Features
-- **Opening Shutter Animation:** Custom aperture drawing + shutter split reveal (`uri.visuals`).
-- **Hero Section:** Supports looping background video, static photograph, or minimal studio mode with adjustable overlay darkness & monochrome controls.
-- **Portfolio Categories:** Filterable **Photography**, **Videography**, and **Video Editing** projects with an immersive media viewer and interactive **Before / After Color Grade** drag-slider.
-- **Built-in Admin Studio (`/admin` or `/admin.html`):**
-  - **Studio Dashboard:** Live project counters, portfolio health check, and activity log.
-  - **Confirmation Modals:** Custom confirmation dialogs for all additions, edits, duplications, bulk actions, and deletions, plus toast notifications with 1-click **Undo / Redo** (`Ctrl/Cmd + Z` / `Y`).
-  - **Hero Background Manager:** Switch between photo, looping video, or minimal solid mode, upload photos, and adjust overlay darkness & B&W sliders.
-  - **Portfolio Manager:** Add, edit, drag-and-drop reorder, toggle Draft/Published visibility, or bulk-manage projects.
-  - **Appearance Customizer & Media Library:** Studio color presets, live color pickers, asset optimizer, and Split Live Preview (Desktop / Tablet / Mobile).
-  - **1-Click GitHub Publisher:** Commit changes directly to `js/content.js` on GitHub so Vercel automatically redeploys.
+## Key Highlights & v2 Architecture
+- **99.8% Smaller Initial Payload:** All 45 high-resolution photographs live as immutable static WebP assets under [`public/assets/uploads/`](public/assets/uploads) instead of a 7.2 MB render-blocking base64 script, shrinking portfolio metadata ([`public/data/site.json`](public/data/site.json)) to **~16 KB**.
+- **Hero Cinema Showreel Engine:** Crossfading Ken Burns showreel across curated wide-format concert & street frames (`reel` mode), plus support for looping background video (`video`), single still (`image`), and minimal solid (`solid`), with Dark Cinema & Warm Archival Light themes.
+- **Smart 12-Column Bento Showcase:** Zero-orphan dynamic column packing, search & discipline filters (`Photography`, `Videography`, `Editing`), radial tungsten-gold pointer spotlight, and **interactive hover frame scrubbing** on multi-photo series.
+- **Immersive Project Viewer & Contact Sheet:**
+  - **Stage Carousel:** Keyboard (`←` / `→`), touch swipe, scrollable filmstrip, Vimeo/YouTube aspect-ratio lock, and **Theater Mode (`F`)**.
+  - **Editorial Contact Sheet (`G`):** Inspect 17–24+ frame shoots at a glance (`FIG. 01` … `FIG. 24`) and jump to any frame.
+  - **Before / After Color-Grade Wipe:** Zero-distortion `clip-path` comparison slider.
+  - **Shareable Deep Links & Project Switcher:** Direct `?project=<slug>&frame=<n>` URLs and `[` / `]` project navigation.
+- **Admin Studio v2 (`/admin` or `Shift + A`):**
+  - **Undo / Redo History** (`Cmd/Ctrl + Z` / `Shift + Z`) and IndexedDB local draft auto-save.
+  - **Split Live Preview** with Desktop / Tablet / Mobile viewport switching.
+  - **Client-Side WebP & Video Processor:** Scales and encodes uploaded photos to WebP blobs in `public/assets/uploads/` and extracts video posters/durations automatically.
+  - **Atomic Single-Commit GitHub Publisher:** Uses GitHub's Git Data Trees API so uploading multiple photos, videos, and `public/data/site.json` creates **one single commit** on `main` and triggers **one fast Vercel deployment**.
 
-## Quick Start
+## Local Development
+
 ```bash
-npx serve .
+npm install
+npm run dev
 ```
-- **Main Portfolio:** `http://localhost:3000/`
-- **Admin Studio:** `http://localhost:3000/admin.html` (or press `Shift + A` on the homepage)
 
-## Editing Content
-- **Visually:** Open `/admin` (or `/admin.html`), make your edits, and either click **Publish Live to GitHub** (under *Publish & Security*) or click **Download content.js** and replace [`js/content.js`](js/content.js).
-- **In Code:** Edit [`js/content.js`](js/content.js) directly, commit, and push to `main`.
+- **Portfolio:** `http://localhost:5173/`
+- **Admin Studio:** `http://localhost:5173/admin` (or press `Shift + A` on the portfolio)
+
+## Production Build
+
+```bash
+npm run build
+npm run preview
+```

@@ -1,0 +1,505 @@
+{
+  "tabTitle": "uri.visuals",
+  "name": "Uriel",
+  "shortName": "uri.visuals",
+  "roles": [
+    "Photography",
+    "Videography",
+    "Video Editing"
+  ],
+  "location": "Available Worldwide",
+  "introAnimation": {
+    "enabled": true,
+    "word": "uri.visuals",
+    "tagline": "Photography · Videography · Editing"
+  },
+  "hero": {
+    "headline": "Capturing Moments.\nCreating Stories.",
+    "subheadline": "Photography, videography, and visual storytelling through a creative lens.",
+    "bioSentence": "I'm {name} (uri.visuals) — a photographer, videographer, and video editor ({location}) crafting editorial stills, cinematic films, and precision post-production for events, portraits, and creative projects.",
+    "primaryCta": "Explore My Work",
+    "secondaryCta": "Get in Touch",
+    "video": "",
+    "poster": "assets/uploads/up-cookout-lapit-q61z/01-dsc03998.webp",
+    "bgImage": "assets/uploads/up-cookout-lapit-q61z/01-dsc03998.webp",
+    "bgMode": "reel",
+    "reelImages": [
+      "assets/uploads/up-cookout-lapit-q61z/01-dsc03998.webp",
+      "assets/uploads/up-cookout-shirebound-xe2w/17-dsc03843.webp",
+      "assets/uploads/up-cookout-lapit-q61z/16-dsc04453.webp",
+      "assets/uploads/up-cookout-shirebound-xe2w/01-dsc03194.webp"
+    ],
+    "overlayOpacity": 68,
+    "grayscale": 10
+  },
+  "work": [
+    {
+      "id": "up-cookout-lapit-q61z",
+      "category": "photography",
+      "tag": "Live Concert Series",
+      "title": "UP Cookout | Lapit",
+      "summary": "Live concert documentation capturing Lapit on stage at UP Cookout — backlit haze, crimson-tungsten LEDs, and crowd electricity shot wide-open at 85mm f/1.4.",
+      "mediaType": "image",
+      "src": "assets/uploads/up-cookout-lapit-q61z/01-dsc03998.webp",
+      "poster": "",
+      "duration": "",
+      "size": "wide",
+      "gallery": [
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/01-dsc03998.webp",
+          "poster": "",
+          "caption": "DSC03998"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/02-dsc03941.webp",
+          "poster": "",
+          "caption": "DSC03941"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/03-dsc03952.webp",
+          "poster": "",
+          "caption": "DSC03952"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/04-dsc03992.webp",
+          "poster": "",
+          "caption": "DSC03992"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/05-dsc04012.webp",
+          "poster": "",
+          "caption": "DSC04012"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/06-dsc04066.webp",
+          "poster": "",
+          "caption": "DSC04066"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/07-dsc04081.webp",
+          "poster": "",
+          "caption": "DSC04081"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/08-dsc04172.webp",
+          "poster": "",
+          "caption": "DSC04172"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/09-dsc04298.webp",
+          "poster": "",
+          "caption": "DSC04298"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/10-dsc04302.webp",
+          "poster": "",
+          "caption": "DSC04302"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/11-dsc04315.webp",
+          "poster": "",
+          "caption": "DSC04315"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/12-dsc04345.webp",
+          "poster": "",
+          "caption": "DSC04345"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/13-dsc04361.webp",
+          "poster": "",
+          "caption": "DSC04361"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/14-dsc04362.webp",
+          "poster": "",
+          "caption": "DSC04362"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/15-dsc04418.webp",
+          "poster": "",
+          "caption": "DSC04418"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/16-dsc04453.webp",
+          "poster": "",
+          "caption": "DSC04453"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/17-dsc04493.webp",
+          "poster": "",
+          "caption": "DSC04493"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/18-dsc04494.webp",
+          "poster": "",
+          "caption": "DSC04494"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/19-dsc04501.webp",
+          "poster": "",
+          "caption": "DSC04501"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/20-dsc04502.webp",
+          "poster": "",
+          "caption": "DSC04502"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/21-dsc04510.webp",
+          "poster": "",
+          "caption": "DSC04510"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/22-dsc04516.webp",
+          "poster": "",
+          "caption": "DSC04516"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/23-dsc04517.webp",
+          "poster": "",
+          "caption": "DSC04517"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-lapit-q61z/24-dsc04520.webp",
+          "poster": "",
+          "caption": "DSC04520"
+        }
+      ],
+      "breakdown": [
+        "Sony ZV-E10 I",
+        "Viltrox AF 85mm F1.4 Pro FE",
+        "Low-Light Concert Coverage",
+        "24 Color-Graded Frames"
+      ],
+      "beforeSrc": "",
+      "afterSrc": "",
+      "hidden": false,
+      "year": "2026",
+      "location": "UP Diliman"
+    },
+    {
+      "id": "manila-streets-a2tk",
+      "category": "photography",
+      "tag": "Street & Editorial",
+      "title": "Manila Streets",
+      "summary": "Urban street portraiture and candid architectural textures across Manila — harsh afternoon shadow slats, mural backdrops, and natural tonal depth.",
+      "mediaType": "image",
+      "src": "assets/uploads/manila-streets-a2tk/01-dsc09891.webp",
+      "poster": "",
+      "duration": "",
+      "size": "tall",
+      "coverIndex": 0,
+      "gallery": [
+        {
+          "type": "image",
+          "src": "assets/uploads/manila-streets-a2tk/01-dsc09891.webp",
+          "poster": "",
+          "caption": "DSC09891"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/manila-streets-a2tk/02-dsc09894.webp",
+          "poster": "",
+          "caption": "DSC09894"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/manila-streets-a2tk/03-dsc09991.webp",
+          "poster": "",
+          "caption": "DSC09991"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/manila-streets-a2tk/04-dsc09999.webp",
+          "poster": "",
+          "caption": "DSC09999"
+        }
+      ],
+      "breakdown": [
+        "Viltrox AF 85mm F1.4 Pro FE",
+        "Sony ZV-E10 I",
+        "Natural Light Street Portraiture",
+        "Custom Film Emulation Grade"
+      ],
+      "beforeSrc": "",
+      "afterSrc": "",
+      "hidden": false,
+      "year": "2026",
+      "location": "Metro Manila"
+    },
+    {
+      "id": "undas-2026-6z8c",
+      "category": "videography",
+      "tag": "Cinematic News Film",
+      "title": "Undas 2026",
+      "summary": "Cinematic documentary and news feature capturing quiet remembrance, candlelight atmosphere, and human stories on location during Undas.",
+      "mediaType": "video",
+      "src": "https://vimeo.com/1248709078?share=copy&fl=sv&fe=ci",
+      "poster": "",
+      "duration": "",
+      "size": "",
+      "coverIndex": 0,
+      "gallery": [
+        {
+          "type": "video",
+          "src": "https://vimeo.com/1248709078?share=copy&fl=sv&fe=ci",
+          "poster": "",
+          "caption": ""
+        }
+      ],
+      "breakdown": [
+        "Cinematic News & Documentary Direction",
+        "Location Audio & Narrative Edit",
+        "DaVinci Resolve Color Grade"
+      ],
+      "beforeSrc": "",
+      "afterSrc": "",
+      "hidden": false,
+      "year": "2026",
+      "location": "Philippines"
+    },
+    {
+      "id": "up-cookout-shirebound-xe2w",
+      "category": "photography",
+      "tag": "Live Concert Series",
+      "title": "UP Cookout | Shirebound",
+      "summary": "Atmospheric performance stills of Shirebound & Busking live at UP Cookout — theatrical mask, cobalt-violet stage beams, and raw vocal emotion.",
+      "mediaType": "image",
+      "src": "assets/uploads/up-cookout-shirebound-xe2w/01-dsc03194.webp",
+      "poster": "",
+      "duration": "",
+      "size": "",
+      "gallery": [
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/01-dsc03194.webp",
+          "poster": "",
+          "caption": "DSC03194"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/02-dsc03246.webp",
+          "poster": "",
+          "caption": "DSC03246"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/03-dsc03345.webp",
+          "poster": "",
+          "caption": "DSC03345"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/04-dsc03346.webp",
+          "poster": "",
+          "caption": "DSC03346"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/05-dsc03358.webp",
+          "poster": "",
+          "caption": "DSC03358"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/06-dsc03395.webp",
+          "poster": "",
+          "caption": "DSC03395"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/07-dsc03415.webp",
+          "poster": "",
+          "caption": "DSC03415"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/08-dsc03435.webp",
+          "poster": "",
+          "caption": "DSC03435"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/09-dsc03589.webp",
+          "poster": "",
+          "caption": "DSC03589"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/10-dsc03591.webp",
+          "poster": "",
+          "caption": "DSC03591"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/11-dsc03654.webp",
+          "poster": "",
+          "caption": "DSC03654"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/12-dsc03669.webp",
+          "poster": "",
+          "caption": "DSC03669"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/13-dsc03673.webp",
+          "poster": "",
+          "caption": "DSC03673"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/14-dsc03674.webp",
+          "poster": "",
+          "caption": "DSC03674"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/15-dsc03719.webp",
+          "poster": "",
+          "caption": "DSC03719"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/16-dsc03721.webp",
+          "poster": "",
+          "caption": "DSC03721"
+        },
+        {
+          "type": "image",
+          "src": "assets/uploads/up-cookout-shirebound-xe2w/17-dsc03843.webp",
+          "poster": "",
+          "caption": "DSC03843"
+        }
+      ],
+      "breakdown": [
+        "Viltrox AF 85mm F1.4 Pro FE",
+        "Sony ZV-E10 I",
+        "Stage & Performance Photography",
+        "17 Curated Frames"
+      ],
+      "beforeSrc": "",
+      "afterSrc": "",
+      "hidden": false,
+      "year": "2026",
+      "location": "UP Diliman"
+    }
+  ],
+  "about": {
+    "portrait": "assets/uploads/manila-streets-a2tk/03-dsc09991.webp",
+    "portraitCaption": "Frame from Manila Streets — Shot & Graded by Uriel (uri.visuals)",
+    "headline": "Visual storytelling built on light, movement, and pacing.",
+    "bio": [
+      "I'm Uriel, the creator behind uri.visuals. My work sits at the intersection of still photography, cinematography, and post-production—allowing a project to keep a single cohesive visual voice from the first frame captured on location to the final cut and color grade.",
+      "Whether documenting an event, shooting a quiet portrait, or shaping raw footage on the timeline, I focus on honest atmosphere over heavy-handed effects."
+    ],
+    "approachTitle": "Creative Approach",
+    "approach": "Prepare thoroughly, work with light as it naturally falls, direct with a calm presence when needed, and let pacing and sound carry the emotion in the edit.",
+    "skills": [
+      "Editorial & Portrait Photography",
+      "Event & Documentary Coverage",
+      "Cinematic Camera Movement",
+      "Narrative & Rhythmic Video Editing",
+      "Color Correction & Film Grading",
+      "Sound Design & Audio Mixing",
+      "Multi-Aspect Social Deliverables",
+      "DaVinci Resolve · Lightroom · Premiere"
+    ]
+  },
+  "services": [
+    {
+      "id": "Photography",
+      "number": "01",
+      "title": "Photography",
+      "subtitle": "Portraits, events, lifestyle & creative editorial",
+      "description": "Still imagery with an editorial eye and natural tonal depth—crafted for individuals, events, and visual campaigns.",
+      "deliverables": [
+        "Portraits, couples & creative sessions",
+        "Event & documentary coverage",
+        "Lifestyle, travel & architectural series",
+        "Curated, high-resolution color-graded gallery"
+      ],
+      "cta": "Inquire About Photography"
+    },
+    {
+      "id": "Videography",
+      "number": "02",
+      "title": "Videography",
+      "subtitle": "Cinematic films, event coverage & promotional videos",
+      "description": "Intentional camera movement, clean lighting, and atmospheric composition designed to capture stories in motion.",
+      "deliverables": [
+        "Cinematic highlight & short films",
+        "Event & live performance coverage",
+        "Promotional & studio profile videos",
+        "4K capture with clean location audio"
+      ],
+      "cta": "Inquire About Videography"
+    },
+    {
+      "id": "Editing",
+      "number": "03",
+      "title": "Editing",
+      "subtitle": "Editing, color grading, motion graphics & post-production",
+      "description": "Precision post-production that shapes raw footage into a cohesive narrative through rhythm, color, and sound.",
+      "deliverables": [
+        "Narrative, documentary & commercial editing",
+        "Custom color grading & shot matching",
+        "Sound design, audio cleanup & mixing",
+        "Clean motion titles & social media cutdowns"
+      ],
+      "cta": "Inquire About Editing"
+    }
+  ],
+  "contact": {
+    "headline": "Have a story worth telling?",
+    "invitation": "Available for photography assignments, video productions, and remote editing or color grading collaborations. Share a few details about your project below or reach out directly by email.",
+    "buttonText": "Let's Work Together",
+    "email": "urielfykeux@gmail.com",
+    "projectTypes": [
+      "Photography",
+      "Videography",
+      "Video Editing & Post-Production",
+      "Full Production (Photo + Video + Edit)",
+      "Creative Collaboration"
+    ],
+    "socials": [
+      {
+        "label": "Instagram",
+        "url": "https://instagram.com/"
+      }
+    ]
+  },
+  "theme": {
+    "bg": "#0a0a0a",
+    "bgCharcoal": "#121213",
+    "text": "#f5f5f3",
+    "neutral": "#d4d2cc"
+  },
+  "_publishedAt": 1795518476071
+}
