@@ -17,6 +17,7 @@ import {
   LayoutDashboard,
   Link2,
   Lock,
+  LogOut,
   Mail,
   Palette,
   Plus,
@@ -57,6 +58,8 @@ import {
   type PublishProgressItem,
 } from '@/lib/github-publish';
 import { SmartMediaThumb } from '@/portfolio/components/SmartMediaThumb';
+import { clearAdminSession, getActiveAdminSession } from '@/lib/admin-auth';
+import { AdminLoginScreen } from './AdminLoginScreen';
 import { ProjectEditorModal } from './ProjectEditorModal';
 
 type AdminTab =
@@ -113,17 +116,11 @@ export const AdminApp: React.FC = () => {
   const [saveLabel, setSaveLabel] = useState<string>('Loading Studio...');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  // Passcode Lock
-  const [locked, setLocked] = useState<boolean>(() => {
-    try {
-      return Boolean(localStorage.getItem(STORAGE_KEYS.adminPin));
-    } catch {
-      return false;
-    }
+  // Authenticated Admin Session
+  const [authUser, setAuthUser] = useState<string | null>(() => {
+    const sess = getActiveAdminSession();
+    return sess ? sess.user : null;
   });
-  const [pinAttempt, setPinAttempt] = useState('');
-  const [pinError, setPinError] = useState(false);
-  const [newPinInput, setNewPinInput] = useState('');
 
   // Split Preview
   const [splitPreview, setSplitPreview] = useState<boolean>(false);
@@ -429,53 +426,19 @@ export const AdminApp: React.FC = () => {
     }
   };
 
-  if (locked) {
+  const handleSignOut = () => {
+    clearAdminSession();
+    setAuthUser(null);
+  };
+
+  if (!authUser) {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#09090b] p-6 text-[#f5f4f0]">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const saved = localStorage.getItem(STORAGE_KEYS.adminPin) || '';
-            if (pinAttempt === saved) {
-              setLocked(false);
-              setPinError(false);
-            } else {
-              setPinError(true);
-            }
-          }}
-          className="w-full max-w-sm space-y-4 rounded-2xl border border-white/14 bg-[#131317] p-7 shadow-2xl"
-        >
-          <p className="font-mono-tech m-0 text-[10.5px] tracking-[0.2em] text-[#e8c07d] uppercase">
-            uri.visuals · Admin Studio
-          </p>
-          <h1 className="font-display m-0 text-2xl font-bold">Enter Studio Passcode</h1>
-          <input
-            type="password"
-            required
-            value={pinAttempt}
-            onChange={(e) => setPinAttempt(e.target.value)}
-            placeholder="Passcode..."
-            className="w-full rounded-xl border border-white/15 bg-[#0a0a0d] px-4 py-3 text-sm text-white focus:border-[#e8c07d] focus:outline-none"
-          />
-          {pinError && (
-            <p className="m-0 text-xs text-red-400">Incorrect passcode. Try again.</p>
-          )}
-          <div className="flex items-center gap-3 pt-1">
-            <button
-              type="submit"
-              className="flex-1 rounded-full bg-[#e8c07d] py-2.5 text-xs font-bold text-[#0a0a0b] uppercase"
-            >
-              Unlock Studio
-            </button>
-            <a
-              href="/"
-              className="rounded-full border border-white/15 px-4 py-2.5 text-xs text-[#d4d1ca]"
-            >
-              ← Portfolio
-            </a>
-          </div>
-        </form>
-      </div>
+      <AdminLoginScreen
+        onAuthenticated={(user) => {
+          setAuthUser(user);
+          showToast(`Welcome back, ${user}`);
+        }}
+      />
     );
   }
 
@@ -580,6 +543,16 @@ export const AdminApp: React.FC = () => {
             <CloudUpload className="h-3.5 w-3.5" />
             <span>Publish Live</span>
           </button>
+
+          <button
+            type="button"
+            onClick={handleSignOut}
+            title={`Signed in as ${authUser} — Click to lock & sign out`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/16 bg-white/5 px-3 py-1.5 text-xs text-[#a1a09a] transition-colors hover:border-red-400/50 hover:text-red-300"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Sign Out</span>
+          </button>
         </div>
       </header>
 
@@ -645,7 +618,7 @@ export const AdminApp: React.FC = () => {
         </aside>
 
         {/* Mobile Tab Strip */}
-        <div className="fixed inset-x-0 bottom-0 z-30 flex gap-1 overflow-x-auto border-t border-white/12 bg-[#0d0d11]/95 p-2 backdrop-blur-xl lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 flex gap-1.5 overflow-x-auto border-t border-white/12 bg-[#0d0d11]/95 px-3 py-2.5 backdrop-blur-xl lg:hidden">
           {navItems.map((nav) => (
             <button
               key={nav.id}
@@ -2018,38 +1991,21 @@ export const AdminApp: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <Lock className="h-4 w-4 text-[#e8c07d]" />
                     <h2 className="font-display m-0 text-base font-bold">
-                      Browser Studio Passcode
+                      Authenticated Studio Session
                     </h2>
                   </div>
                   <p className="m-0 text-xs text-[#8c8a84]">
-                    Optional local passcode prompt when opening <code>/admin</code> on this browser.
+                    Signed in as <strong className="text-white">{authUser}</strong> (salted SHA-256
+                    credential protection).
                   </p>
-                  <div className="flex gap-2">
-                    <input
-                      type="password"
-                      value={newPinInput}
-                      onChange={(e) => setNewPinInput(e.target.value)}
-                      placeholder="Leave blank to remove lock"
-                      className="flex-1 rounded-xl border border-white/14 bg-[#0a0a0d] px-3 py-2 text-xs text-white"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const val = newPinInput.trim();
-                        if (val) {
-                          localStorage.setItem(STORAGE_KEYS.adminPin, val);
-                          showToast('Studio passcode saved');
-                        } else {
-                          localStorage.removeItem(STORAGE_KEYS.adminPin);
-                          showToast('Studio passcode removed');
-                        }
-                        setNewPinInput('');
-                      }}
-                      className="rounded-xl bg-white/12 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20"
-                    >
-                      Save
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="inline-flex items-center gap-2 rounded-full border border-red-400/35 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/20"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>Lock &amp; Sign Out Now</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -2140,7 +2096,7 @@ export const AdminApp: React.FC = () => {
 
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed right-5 bottom-5 z-[160] rounded-full border border-[#e8c07d]/45 bg-[#131318]/95 px-5 py-2.5 text-xs font-medium text-[#f5f4f0] shadow-2xl backdrop-blur-xl">
+        <div className="fixed right-5 bottom-16 z-[160] rounded-full border border-[#e8c07d]/45 bg-[#131318]/95 px-5 py-2.5 text-xs font-medium text-[#f5f4f0] shadow-2xl backdrop-blur-xl lg:bottom-5">
           ✓ {toastMsg}
         </div>
       )}

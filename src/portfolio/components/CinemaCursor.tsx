@@ -30,8 +30,12 @@ export const CinemaCursor: React.FC = () => {
       }
 
       const el = e.target as HTMLElement | null;
+      const innerButton = el?.closest?.('button, a');
       const cursorHost = el?.closest?.('[data-cursor]') as HTMLElement | null;
-      if (cursorHost) {
+      if (innerButton && innerButton !== cursorHost) {
+        setCursorLabel('');
+        setIsInteractive(true);
+      } else if (cursorHost) {
         setCursorLabel(cursorHost.dataset.cursor || '');
         setIsInteractive(true);
       } else if (el?.closest?.('a, button, input, select, textarea, [role="button"]')) {

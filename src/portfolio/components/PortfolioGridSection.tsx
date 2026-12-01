@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowUpRight,
   Camera,
@@ -7,6 +8,7 @@ import {
   ChevronRight,
   Film,
   Grid2x2,
+  Heart,
   Layers,
   LayoutGrid,
   List,
@@ -18,6 +20,7 @@ import {
 import type { PortfolioCategory, WorkItem } from '@/types/site';
 import { resolveAssetUrl } from '@/lib/studio-db';
 import { getImmediateThumb, getProjectSlides } from '@/lib/media';
+import { CINEMA_EASE, Reveal } from './MotionPrimitives';
 import { SmartMediaThumb } from './SmartMediaThumb';
 
 type GalleryLayoutMode = 'bento' | 'filmstrip' | 'index';
@@ -27,6 +30,8 @@ interface PortfolioGridSectionProps {
   publishedItems: Array<{ item: WorkItem; globalIndex: number }>;
   activeCategory: 'all' | PortfolioCategory;
   onChangeCategory: (cat: 'all' | PortfolioCategory) => void;
+  shortlistedIds: string[];
+  onToggleShortlist: (id: string) => void;
   onOpenProject: (
     globalIndex: number,
     mode?: 'media' | 'compare' | 'sheet',
@@ -49,6 +54,8 @@ interface BentoCardProps {
   globalIndex: number;
   orderIndex: number;
   spanClass: string;
+  isShortlisted: boolean;
+  onToggleShortlist: (id: string) => void;
   onOpenProject: (
     globalIndex: number,
     mode?: 'media' | 'compare' | 'sheet',
@@ -61,6 +68,8 @@ const BentoProjectCard: React.FC<BentoCardProps> = ({
   globalIndex,
   orderIndex,
   spanClass,
+  isShortlisted,
+  onToggleShortlist,
   onOpenProject,
 }) => {
   const slides = useMemo(() => getProjectSlides(item), [item]);
@@ -85,7 +94,11 @@ const BentoProjectCard: React.FC<BentoCardProps> = ({
   };
 
   return (
-    <article
+    <motion.article
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.68, delay: Math.min(0.28, orderIndex * 0.08), ease: CINEMA_EASE }}
       tabIndex={0}
       role="button"
       data-cursor={cursorTag}
@@ -123,6 +136,23 @@ const BentoProjectCard: React.FC<BentoCardProps> = ({
         </div>
 
         <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleShortlist(item.id);
+            }}
+            aria-label={isShortlisted ? 'Remove from Moodboard' : 'Save to Moodboard'}
+            title={isShortlisted ? 'Saved to Moodboard' : 'Save to Reference Moodboard'}
+            className={clsx(
+              'grid h-7 w-7 place-items-center rounded-full border backdrop-blur-md transition-all',
+              isShortlisted
+                ? 'border-[#e8c07d] bg-[#e8c07d] text-[#0a0a0b]'
+                : 'border-white/18 bg-[#0a0a0c]/78 text-white/85 hover:border-[#e8c07d] hover:text-[#e8c07d]',
+            )}
+          >
+            <Heart className={clsx('h-3 w-3', isShortlisted && 'fill-current')} />
+          </button>
           {slides.length > 1 && (
             <button
               type="button"
@@ -212,7 +242,7 @@ const BentoProjectCard: React.FC<BentoCardProps> = ({
           )}
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 };
 
@@ -221,6 +251,8 @@ export const PortfolioGridSection: React.FC<PortfolioGridSectionProps> = ({
   publishedItems,
   activeCategory,
   onChangeCategory,
+  shortlistedIds,
+  onToggleShortlist,
   onOpenProject,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -550,18 +582,29 @@ export const PortfolioGridSection: React.FC<PortfolioGridSectionProps> = ({
             </div>
           ) : layoutMode === 'bento' ? (
             /* MODE 1: 12-Column Smart Bento Grid */
-            <div className="grid grid-flow-dense grid-cols-1 gap-5 sm:grid-cols-2 lg:auto-rows-[345px] lg:grid-cols-12">
-              {filteredItems.map(({ item, globalIndex }, orderIdx) => (
-                <BentoProjectCard
-                  key={item.id || globalIndex}
-                  item={item}
-                  globalIndex={globalIndex}
-                  orderIndex={orderIdx}
-                  spanClass={spanClasses[orderIdx] || 'col-span-1 lg:col-span-4 min-h-[340px]'}
-                  onOpenProject={onOpenProject}
-                />
-              ))}
-            </div>
+            <AnimatePresence mode="popLayout">
+              <motion.div
+                key={`bento-${activeCategory}`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.35, ease: CINEMA_EASE }}
+                className="grid grid-flow-dense grid-cols-1 gap-5 sm:grid-cols-2 lg:auto-rows-[345px] lg:grid-cols-12"
+              >
+                {filteredItems.map(({ item, globalIndex }, orderIdx) => (
+                  <BentoProjectCard
+                    key={item.id || globalIndex}
+                    item={item}
+                    globalIndex={globalIndex}
+                    orderIndex={orderIdx}
+                    spanClass={spanClasses[orderIdx] || 'col-span-1 lg:col-span-4 min-h-[340px]'}
+                    isShortlisted={shortlistedIds.includes(item.id)}
+                    onToggleShortlist={onToggleShortlist}
+                    onOpenProject={onOpenProject}
+                  />
+                ))}
+              </motion.div>
+            </AnimatePresence>
           ) : layoutMode === 'filmstrip' ? (
             /* MODE 2: Authentic Sprocketed 35mm Cinema Filmstrip Reel */
             <div className="space-y-4">

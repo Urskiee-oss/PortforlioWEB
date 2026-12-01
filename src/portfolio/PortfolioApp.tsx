@@ -10,13 +10,18 @@ import {
 } from '@/lib/studio-db';
 import { ShutterIntro } from './components/ShutterIntro';
 import { CinemaCursor } from './components/CinemaCursor';
+import { AmbientCinemaGlow } from './components/MotionPrimitives';
 import { CommandPalette } from './components/CommandPalette';
 import { FloatingNav } from './components/FloatingNav';
 import { HeroSection } from './components/HeroSection';
 import { PortfolioGridSection } from './components/PortfolioGridSection';
 import { ColorGradingLab } from './components/ColorGradingLab';
+import { GearAndProcessSection } from './components/GearAndProcessSection';
 import { AboutServicesContact } from './components/AboutServicesContact';
+import { MoodboardDrawer } from './components/MoodboardDrawer';
 import { LightboxModal, type LightboxViewMode } from './components/LightboxModal';
+
+const SHORTLIST_KEY = 'uri_visuals_moodboard_shortlist';
 
 export const PortfolioApp: React.FC = () => {
   const [liveSite, setLiveSite] = useState<SiteData | null>(null);
@@ -32,6 +37,16 @@ export const PortfolioApp: React.FC = () => {
       // ignore
     }
     return 'dark';
+  });
+
+  const [shortlistedIds, setShortlistedIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(SHORTLIST_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
   });
 
   const [activeCategory, setActiveCategory] = useState<'all' | PortfolioCategory>('all');
@@ -70,6 +85,27 @@ export const PortfolioApp: React.FC = () => {
       if (site.theme.accent) root.style.setProperty('--accent', site.theme.accent);
     }
   }, [site]);
+
+  const toggleShortlist = useCallback((id: string) => {
+    setShortlistedIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem(SHORTLIST_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const clearShortlist = useCallback(() => {
+    setShortlistedIds([]);
+    try {
+      localStorage.removeItem(SHORTLIST_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const syncWithStudioDraft = useCallback(async (baseLive: SiteData) => {
     const liveFp = computeSiteFingerprint(baseLive);
@@ -187,6 +223,11 @@ export const PortfolioApp: React.FC = () => {
       .filter(({ item }) => !item.hidden);
   }, [site]);
 
+  const shortlistedEntries = useMemo(
+    () => publishedItems.filter(({ item }) => shortlistedIds.includes(item.id)),
+    [publishedItems, shortlistedIds],
+  );
+
   const hasEditingWork = useMemo(
     () => publishedItems.some(({ item }) => item.category === 'editing'),
     [publishedItems],
@@ -244,8 +285,9 @@ export const PortfolioApp: React.FC = () => {
   }
 
   return (
-    <div id="top" className="min-h-screen">
+    <div id="top" className="relative min-h-screen">
       <div className="film-grain" aria-hidden="true" />
+      <AmbientCinemaGlow />
       <CinemaCursor />
 
       <ShutterIntro config={site.introAnimation} fallbackWord={site.shortName} />
@@ -259,7 +301,7 @@ export const PortfolioApp: React.FC = () => {
         hasEditingWork={hasEditingWork}
       />
 
-      <main>
+      <main className="relative z-10">
         <HeroSection
           site={site}
           publishedItems={publishedItems}
@@ -272,6 +314,8 @@ export const PortfolioApp: React.FC = () => {
           publishedItems={publishedItems}
           activeCategory={activeCategory}
           onChangeCategory={setActiveCategory}
+          shortlistedIds={shortlistedIds}
+          onToggleShortlist={toggleShortlist}
           onOpenProject={openProject}
         />
 
@@ -280,10 +324,17 @@ export const PortfolioApp: React.FC = () => {
           onInquireGrading={() => handleInquireFromLightbox('Editing')}
         />
 
+        <GearAndProcessSection sampleImageSrc={site.hero?.bgImage} />
+
         <AboutServicesContact
           site={site}
           selectedProjectType={selectedProjectType}
           onSelectProjectType={setSelectedProjectType}
+          referenceProjects={shortlistedEntries.map(({ item }) => ({
+            id: item.id,
+            title: item.title,
+          }))}
+          onRemoveReference={toggleShortlist}
         />
       </main>
 
@@ -312,6 +363,19 @@ export const PortfolioApp: React.FC = () => {
             Show Live
           </button>
         </div>
+      )}
+
+      {/* Client Reference Moodboard Shortlist Pill & Drawer */}
+      {!isPreviewIframe && (
+        <MoodboardDrawer
+          shortlistedItems={shortlistedEntries}
+          onRemove={toggleShortlist}
+          onClear={clearShortlist}
+          onAttachToInquiry={() => {
+            document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+          }}
+          onOpenProject={(idx) => openProject(idx, 'media', 0)}
+        />
       )}
 
       <CommandPalette

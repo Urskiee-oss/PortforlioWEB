@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
-import { ArrowRight, ArrowUpRight, Film, Layers, Play } from 'lucide-react';
+import { motion } from 'motion/react';
+import { ArrowRight, ArrowUpRight, Clock, Film, Layers, Play } from 'lucide-react';
 import type { SiteData, WorkItem } from '@/types/site';
 import { resolveAssetUrl } from '@/lib/studio-db';
 import { getImmediateThumb, getProjectSlides } from '@/lib/media';
+import { AnimatedCounter, CINEMA_EASE, useManilaClock } from './MotionPrimitives';
 import { SmartMediaThumb } from './SmartMediaThumb';
 
 interface HeroSectionProps {
@@ -36,6 +38,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   }, [hero.reelImages, hero.bgImage, publishedItems]);
 
   const [reelIdx, setReelIdx] = useState(0);
+  const manilaClock = useManilaClock();
 
   useEffect(() => {
     if (bgMode !== 'reel' || reelFrames.length <= 1) return;
@@ -163,7 +166,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Editorial Column */}
           <div className="flex flex-col items-start lg:col-span-7">
-            <div className="mb-5 inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[var(--line-strong)] bg-[var(--bg)]/60 px-4 py-1.5 backdrop-blur-md">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: CINEMA_EASE }}
+              className="mb-5 inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[var(--line-strong)] bg-[var(--bg)]/60 px-4 py-1.5 backdrop-blur-md"
+            >
               <span className="pulse-dot" aria-hidden="true" />
               <span className="font-mono-tech text-[11px] font-medium tracking-[0.16em] text-[var(--neutral)] uppercase">
                 {(site.roles || []).join(' · ')}
@@ -172,24 +180,33 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <span className="font-mono-tech text-[11px] tracking-[0.14em] text-[var(--accent)] uppercase">
                 {site.location}
               </span>
-            </div>
+            </motion.div>
 
             <h1 className="font-display m-0 mb-5 text-[clamp(2.65rem,5.4vw,5rem)] leading-[0.98] font-extrabold tracking-[-0.04em] text-balance">
               {headlineLines.map((line, i) => (
-                <React.Fragment key={i}>
-                  {i > 0 && <br />}
-                  {i === 0 ? (
-                    <span>{line}</span>
-                  ) : (
-                    <span className="font-serif-editorial inline-block text-[1.14em] leading-[0.98] font-medium tracking-[-0.015em] text-[var(--accent)]">
-                      {line}
-                    </span>
-                  )}
-                </React.Fragment>
+                <span key={i} className="block overflow-hidden pb-1">
+                  <motion.span
+                    initial={{ opacity: 0, y: '90%' }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.82, delay: 0.08 + i * 0.12, ease: CINEMA_EASE }}
+                    className={clsx(
+                      'inline-block',
+                      i > 0 &&
+                        'font-serif-editorial text-[1.14em] leading-[0.98] font-medium tracking-[-0.015em] text-[var(--accent)]',
+                    )}
+                  >
+                    {line}
+                  </motion.span>
+                </span>
               ))}
             </h1>
 
-            <div className="max-w-[58ch]">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.28, ease: CINEMA_EASE }}
+              className="max-w-[58ch]"
+            >
               {hero.subheadline && (
                 <p className="m-0 mb-3 text-base leading-relaxed font-normal text-[var(--text)] sm:text-xl">
                   {hero.subheadline}
@@ -208,9 +225,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   )}
                 </p>
               )}
-            </div>
+            </motion.div>
 
-            <div className="flex flex-wrap items-center gap-3.5">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.38, ease: CINEMA_EASE }}
+              className="flex flex-wrap items-center gap-3.5"
+            >
               <a
                 href="#work"
                 className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--text)] px-7 py-3.5 text-xs font-semibold tracking-[0.09em] text-[var(--bg)] uppercase shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-[var(--accent)] hover:text-[#0a0a0b]"
@@ -224,7 +246,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               >
                 <span>{hero.secondaryCta || 'Get in Touch'}</span>
               </a>
-            </div>
+            </motion.div>
 
             {/* Cinema Reel Interactive Frame Scrub Pills */}
             {bgMode === 'reel' && reelFrames.length > 1 && (
@@ -258,7 +280,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Right Interactive 3-Card Glass Bento Showcase */}
           {featuredEntry && (
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:col-span-5">
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.88, delay: 0.22, ease: CINEMA_EASE }}
+              className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:col-span-5"
+            >
               {/* Top Wide Featured Card */}
               <article
                 tabIndex={0}
@@ -322,7 +349,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </div>
                 <div className="mt-4">
                   <div className="font-display text-4xl leading-none font-extrabold tracking-tight text-[var(--text)]">
-                    {totalFramesCount}
+                    <AnimatedCounter target={totalFramesCount} />
                     <span className="font-serif-editorial ml-0.5 font-medium text-[var(--accent)]">
                       +
                     </span>
@@ -401,12 +428,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   </div>
                 </article>
               )}
-            </div>
+            </motion.div>
           )}
         </div>
 
         {/* Bottom Metadata Glass Strip */}
-        <dl className="m-0 grid grid-cols-1 gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/80 px-6 py-4 shadow-[var(--shadow-md)] backdrop-blur-xl sm:grid-cols-3 sm:gap-8">
+        <motion.dl
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.78, delay: 0.44, ease: CINEMA_EASE }}
+          className="m-0 grid grid-cols-1 gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/80 px-6 py-4 shadow-[var(--shadow-md)] backdrop-blur-xl sm:grid-cols-4 sm:gap-6"
+        >
           <div>
             <dt className="font-mono-tech mb-1 text-[10px] tracking-[0.18em] text-[var(--muted)] uppercase">
               Disciplines
@@ -437,7 +469,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <span>{site.location || 'Available Worldwide'}</span>
             </dd>
           </div>
-        </dl>
+          <div>
+            <dt className="font-mono-tech mb-1 text-[10px] tracking-[0.18em] text-[var(--muted)] uppercase">
+              Studio Timezone
+            </dt>
+            <dd className="font-mono-tech m-0 flex items-center gap-1.5 text-xs font-medium text-[var(--accent)]">
+              <Clock className="h-3.5 w-3.5 shrink-0" />
+              <span>{manilaClock || 'MNL · GMT+8'}</span>
+            </dd>
+          </div>
+        </motion.dl>
       </div>
     </section>
   );

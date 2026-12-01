@@ -10,18 +10,23 @@ import {
   Clock,
   Copy,
   Film,
+  Heart,
   Mail,
   Sliders,
   Sparkles,
+  X,
 } from 'lucide-react';
 import type { ServiceItem, SiteData } from '@/types/site';
 import { resolveAssetUrl } from '@/lib/studio-db';
+import { Reveal } from './MotionPrimitives';
 import { SmartMediaThumb } from './SmartMediaThumb';
 
 interface AboutServicesContactProps {
   site: SiteData;
   selectedProjectType: string;
   onSelectProjectType: (type: string) => void;
+  referenceProjects?: Array<{ id: string; title: string }>;
+  onRemoveReference?: (id: string) => void;
 }
 
 const DELIVERABLE_ADDONS = [
@@ -46,6 +51,8 @@ export const AboutServicesContact: React.FC<AboutServicesContactProps> = ({
   site,
   selectedProjectType,
   onSelectProjectType,
+  referenceProjects = [],
+  onRemoveReference,
 }) => {
   const [emailCopied, setEmailCopied] = useState(false);
   const [inquiryCopied, setInquiryCopied] = useState(false);
@@ -118,6 +125,9 @@ export const AboutServicesContact: React.FC<AboutServicesContactProps> = ({
       '---',
       `Project Type: ${chosenType}`,
       addonLabels.length ? `Requested Deliverables: ${addonLabels.join(', ')}` : null,
+      referenceProjects.length
+        ? `Visual Moodboard References: ${referenceProjects.map((r) => r.title).join(', ')}`
+        : null,
       `Estimated Turnaround: ${turnaroundEstimate}`,
       timeline.trim() ? `Timeline / Location: ${timeline.trim()}` : null,
       `Name: ${name.trim()}`,
@@ -422,6 +432,35 @@ export const AboutServicesContact: React.FC<AboutServicesContactProps> = ({
               </span>
             </div>
 
+            {referenceProjects.length > 0 && (
+              <div className="space-y-2 rounded-2xl border border-[var(--accent-line)] bg-[var(--accent-soft)] p-3.5">
+                <span className="font-mono-tech inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] text-[var(--accent)] uppercase">
+                  <Heart className="h-3 w-3 fill-current" />
+                  <span>Attached Moodboard References ({referenceProjects.length})</span>
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {referenceProjects.map((refProj) => (
+                    <span
+                      key={refProj.id}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-line)] bg-[var(--bg)] px-3 py-1 text-xs text-[var(--text)]"
+                    >
+                      <span>{refProj.title}</span>
+                      {onRemoveReference && (
+                        <button
+                          type="button"
+                          onClick={() => onRemoveReference(refProj.id)}
+                          aria-label={`Remove ${refProj.title}`}
+                          className="text-[var(--muted)] hover:text-red-400"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      )}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Interactive Deliverables & Live Turnaround Estimator */}
             <div className="space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -575,7 +614,7 @@ export const AboutServicesContact: React.FC<AboutServicesContactProps> = ({
       </section>
 
       {/* ============ FOOTER ============ */}
-      <footer className="border-t border-[var(--line)] bg-[var(--bg)] px-[var(--pad)] py-8">
+      <footer className="border-t border-[var(--line)] bg-[var(--bg)] px-[var(--pad)] pt-8 pb-20 sm:pb-16">
         <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-4 text-xs text-[var(--muted)]">
           <div className="flex flex-wrap items-center gap-4">
             <span className="font-display text-base font-extrabold tracking-tight text-[var(--text)]">
