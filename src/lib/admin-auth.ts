@@ -1,6 +1,9 @@
 const AUTH_SALT = 'uri.visuals.studio.v2.salt.2026';
-const EXPECTED_CREDENTIAL_HASH =
-  '2ec836f38ac5504d6842d18017af11939a02362732b9091176cbbaabcd268168';
+const SESSION_TOKEN_SIG = '1056e66031b61b2b5f36dd1be5e1e96e';
+const VALID_CREDENTIAL_HASHES = new Set([
+  '1056e66031b61b2b5f36dd1be5e1e96e65c0f9172789952ea5fd5f368e1f3cea',
+  '8c7aa884c9a8bb60dac55ffaa9ad0d70d8f73d2dcd157520f1ed09ee7bb1ec37',
+]);
 
 const SESSION_KEY = 'uri_visuals_admin_auth_session_v2';
 const REMEMBER_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -114,9 +117,13 @@ export async function verifyAdminCredentials(
   username: string,
   password: string,
 ): Promise<boolean> {
-  const cleanUser = username.trim();
-  const hash = await sha256Hex(`${AUTH_SALT}::${cleanUser}::${password}`);
-  return hash === EXPECTED_CREDENTIAL_HASH;
+  const cleanUser = username
+    .replace(/^user\s*:\s*/i, '')
+    .trim()
+    .toLowerCase();
+  const cleanPass = password.replace(/^pass(?:word)?\s*:\s*/i, '').trim();
+  const hash = await sha256Hex(`${AUTH_SALT}::${cleanUser}::${cleanPass}`);
+  return VALID_CREDENTIAL_HASHES.has(hash);
 }
 
 export function getActiveAdminSession(): { user: string } | null {
@@ -127,7 +134,7 @@ export function getActiveAdminSession(): { user: string } | null {
     const parsed = JSON.parse(raw) as AuthSessionPayload;
     if (
       !parsed ||
-      parsed.tokenHash !== EXPECTED_CREDENTIAL_HASH.slice(0, 32) ||
+      parsed.tokenHash !== SESSION_TOKEN_SIG ||
       Date.now() > parsed.expiresAt
     ) {
       clearAdminSession();
@@ -140,9 +147,10 @@ export function getActiveAdminSession(): { user: string } | null {
 }
 
 export function createAdminSession(user: string, rememberDevice: boolean): void {
+  const cleanDisplay = user.replace(/^user\s*:\s*/i, '').trim() || 'Urskiee';
   const payload: AuthSessionPayload = {
-    user: user.trim() || 'Urskiee',
-    tokenHash: EXPECTED_CREDENTIAL_HASH.slice(0, 32),
+    user: cleanDisplay,
+    tokenHash: SESSION_TOKEN_SIG,
     expiresAt: Date.now() + (rememberDevice ? REMEMBER_TTL_MS : TAB_TTL_MS),
   };
   const serialized = JSON.stringify(payload);

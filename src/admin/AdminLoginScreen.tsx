@@ -129,10 +129,13 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({ onAuthentica
                 type="text"
                 required
                 autoComplete="username"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 autoFocus
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter username"
+                placeholder="Urskiee"
                 className="w-full rounded-xl border border-white/14 bg-[#09090d] py-3 pr-4 pl-10 text-sm text-white placeholder:text-[#6e6b63] focus:border-[#e8c07d] focus:outline-none"
               />
             </div>
@@ -149,6 +152,9 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({ onAuthentica
                 type={showPassword ? 'text' : 'password'}
                 required
                 autoComplete="current-password"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
