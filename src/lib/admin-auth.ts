@@ -1,6 +1,8 @@
 const AUTH_SALT = 'uri.visuals.studio.v2.salt.2026';
 const SESSION_TOKEN_SIG = '1056e66031b61b2b5f36dd1be5e1e96e';
 const VALID_CREDENTIAL_HASHES = new Set([
+  'c0afde5f02397e224a9a34da93c8ed025b76cc8c0daf40801912e399be1e498e',
+  'c47b1a169e95fd3974b3482082820f39684d06d840e621b259cff44f2d914bf9',
   '1056e66031b61b2b5f36dd1be5e1e96e65c0f9172789952ea5fd5f368e1f3cea',
   '8c7aa884c9a8bb60dac55ffaa9ad0d70d8f73d2dcd157520f1ed09ee7bb1ec37',
 ]);
