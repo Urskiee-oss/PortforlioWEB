@@ -57,7 +57,7 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
   const popoverRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const sections = ['work', 'manifesto', 'gear', 'process', 'about', 'services', 'contact'];
+    const sections = ['work', 'manifesto', 'gear', 'about', 'services', 'contact'];
     const handleScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 40);
@@ -160,7 +160,7 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
               href="#gear"
               className={clsx(
                 'rounded-full px-3.5 py-1.5 transition-colors',
-                activeSection === 'gear' || activeSection === 'process'
+                activeSection === 'gear'
                   ? 'bg-[var(--text)]/10 text-[var(--text)]'
                   : 'text-[var(--neutral)] hover:bg-[var(--text)]/6 hover:text-[var(--text)]',
               )}

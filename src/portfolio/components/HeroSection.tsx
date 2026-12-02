@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { motion, useInView, useScroll, useTransform } from 'motion/react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight, ArrowUpRight, Clock, FileText, Film, Layers, Play } from 'lucide-react';
 import type { SiteData, WorkItem } from '@/types/site';
 import { resolveAssetUrl } from '@/lib/studio-db';
@@ -29,21 +29,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onOpenDossier,
 }) => {
   const heroSectionRef = useRef<HTMLElement | null>(null);
-  const heroInBand = useInView(heroSectionRef, {
-    margin: '-36% 0px -36% 0px',
-    amount: 'some',
-  });
-  const [atTop, setAtTop] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.scrollY < 120 : true,
-  );
-  useEffect(() => {
-    const onScroll = () => setAtTop(window.scrollY < 120);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-  const heroActive = heroInBand || atTop;
-
   const { scrollYProgress } = useScroll({
     target: heroSectionRef,
     offset: ['start start', 'end start'],
@@ -114,10 +99,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     <section
       ref={heroSectionRef}
       aria-label="Introduction"
-      className={clsx(
-        'cinema-chapter relative flex min-h-dvh items-center overflow-hidden px-[var(--pad)] pt-24 pb-6 transition-opacity duration-500 sm:pt-26 sm:pb-8',
-        heroActive ? 'opacity-100' : 'pointer-events-none opacity-0 select-none',
-      )}
+      className="relative flex min-h-[100svh] items-center overflow-hidden border-b border-[var(--line)] px-[var(--pad)] pt-28 pb-10 sm:pt-32 sm:pb-12"
     >
       {/* Scroll-Linked Parallax Background Media Layer */}
       <motion.div

@@ -12,7 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { resolveAssetUrl } from '@/lib/studio-db';
-import { CinemaChapter, CINEMA_EASE, Reveal } from './MotionPrimitives';
+import { CINEMA_EASE, Reveal } from './MotionPrimitives';
 
 interface GearAndProcessSectionProps {
   sampleImageSrc?: string;
@@ -149,19 +149,17 @@ export const GearAndProcessSection: React.FC<GearAndProcessSectionProps> = ({
   const irisRadius = Math.max(8, Math.round(34 - stopIdx * 5.8));
 
   return (
-    <>
-      <CinemaChapter
-        id="gear"
-        ariaLabel="Inside the Kit Bag"
-        className="px-[var(--pad)] pt-24 pb-16"
-        style={{
-          background:
-            'radial-gradient(55% 45% at 85% 15%, var(--accent-soft) 0%, transparent 65%), var(--bg-charcoal)',
-        }}
-      >
-        <div className="mx-auto w-full max-w-[1400px]">
-          {/* PART 1: GEAR LOCKER + INTERACTIVE 85MM F/1.4 APERTURE SIMULATOR */}
-          <div>
+    <section
+      id="gear"
+      className="relative border-t border-[var(--line)] px-[var(--pad)] py-20 sm:py-28"
+      style={{
+        background:
+          'radial-gradient(55% 45% at 85% 15%, var(--accent-soft) 0%, transparent 65%), var(--bg-charcoal)',
+      }}
+    >
+      <div className="mx-auto w-full max-w-[1400px] space-y-20">
+        {/* PART 1: GEAR LOCKER + INTERACTIVE 85MM F/1.4 APERTURE SIMULATOR */}
+        <div>
           <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="font-mono-tech m-0 mb-3 inline-flex items-center gap-2.5 text-[11px] font-medium tracking-[0.2em] text-[var(--neutral)] uppercase">
@@ -332,17 +330,10 @@ export const GearAndProcessSection: React.FC<GearAndProcessSectionProps> = ({
               </div>
             </Reveal>
           </div>
-          </div>
         </div>
-      </CinemaChapter>
 
-      {/* PART 2: 4-STAGE PRODUCTION WORKFLOW TIMELINE */}
-      <CinemaChapter
-        id="process"
-        ariaLabel="Production Workflow"
-        className="bg-[var(--bg)] px-[var(--pad)] pt-24 pb-16"
-      >
-        <div className="mx-auto w-full max-w-[1400px]">
+        {/* PART 2: 4-STAGE PRODUCTION WORKFLOW TIMELINE */}
+        <div className="border-t border-[var(--line)] pt-16">
           <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div>
               <span className="font-mono-tech mb-2 block text-[11px] tracking-[0.2em] text-[var(--accent)] uppercase">
@@ -387,7 +378,7 @@ export const GearAndProcessSection: React.FC<GearAndProcessSectionProps> = ({
             ))}
           </div>
         </div>
-      </CinemaChapter>
-    </>
+      </div>
+    </section>
   );
 };

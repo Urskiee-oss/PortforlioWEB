@@ -503,7 +503,7 @@
     "accent": "#e8c07d"
   },
   "motionConfig": {
-    "enableScrollRail": false,
+    "enableScrollRail": true,
     "enableManifesto": true,
     "manifestoQuote": "Every frame holds a pulse — honest light, intentional movement, and rhythmic pacing that turn fleeting moments into lasting cinema.",
     "filmGrain": "subtle",

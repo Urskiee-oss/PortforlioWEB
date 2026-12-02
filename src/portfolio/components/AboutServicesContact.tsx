@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import type { ServiceItem, SiteData } from '@/types/site';
 import { resolveAssetUrl } from '@/lib/studio-db';
-import { CinemaChapter } from './MotionPrimitives';
+import { Reveal } from './MotionPrimitives';
 import { SmartMediaThumb } from './SmartMediaThumb';
 
 interface AboutServicesContactProps {
@@ -158,10 +158,9 @@ export const AboutServicesContact: React.FC<AboutServicesContactProps> = ({
   return (
     <>
       {/* ============ 03. ABOUT SECTION ============ */}
-      <CinemaChapter
+      <section
         id="about"
-        ariaLabel="About the Creator"
-        className="px-[var(--pad)] pt-24 pb-16"
+        className="relative border-y border-[var(--line)] px-[var(--pad)] py-20 sm:py-28"
         style={{
           background:
             'radial-gradient(65% 45% at 50% 0%, var(--accent-soft) 0%, transparent 65%), var(--bg)',
@@ -259,14 +258,10 @@ export const AboutServicesContact: React.FC<AboutServicesContactProps> = ({
             </div>
           </div>
         </div>
-      </CinemaChapter>
+      </section>
 
       {/* ============ 04. SERVICES SECTION ============ */}
-      <CinemaChapter
-        id="services"
-        ariaLabel="Creative Services"
-        className="px-[var(--pad)] pt-24 pb-16"
-      >
+      <section id="services" className="relative px-[var(--pad)] py-20 sm:py-28">
         <div className="mx-auto w-full max-w-[1400px]">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
             <div>
@@ -340,21 +335,18 @@ export const AboutServicesContact: React.FC<AboutServicesContactProps> = ({
             ))}
           </div>
         </div>
-      </CinemaChapter>
+      </section>
 
       {/* ============ 05. CONTACT & INTERACTIVE SHOOT CONFIGURATOR ============ */}
-      <CinemaChapter
+      <section
         id="contact"
-        ariaLabel="Commission and Contact"
-        className="justify-between pt-24"
-        innerClassName="flex min-h-[calc(100dvh-6rem)] flex-col justify-between"
+        className="relative border-t border-[var(--line)] px-[var(--pad)] py-20 sm:py-28"
         style={{
           background:
             'radial-gradient(65% 45% at 50% 0%, var(--accent-soft) 0%, transparent 65%), var(--bg-charcoal)',
         }}
       >
-        <div className="px-[var(--pad)] pb-14">
-          <div className="mx-auto grid w-full max-w-[1400px] items-start gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="mx-auto grid w-full max-w-[1400px] items-start gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Contact Details */}
           <div className="lg:col-span-5">
             <p className="font-mono-tech m-0 mb-3 inline-flex items-center gap-2.5 text-[11px] font-medium tracking-[0.2em] text-[var(--neutral)] uppercase">
@@ -618,11 +610,11 @@ export const AboutServicesContact: React.FC<AboutServicesContactProps> = ({
               </div>
             )}
           </form>
-          </div>
         </div>
+      </section>
 
-        {/* ============ FOOTER ============ */}
-        <footer className="border-t border-[var(--line)] bg-[var(--bg)] px-[var(--pad)] pt-7 pb-10">
+      {/* ============ FOOTER ============ */}
+      <footer className="border-t border-[var(--line)] bg-[var(--bg)] px-[var(--pad)] pt-8 pb-20 sm:pb-16">
         <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-4 text-xs text-[var(--muted)]">
           <div className="flex flex-wrap items-center gap-4">
             <span className="font-display text-base font-extrabold tracking-tight text-[var(--text)]">
@@ -658,8 +650,7 @@ export const AboutServicesContact: React.FC<AboutServicesContactProps> = ({
             </a>
           </div>
         </div>
-        </footer>
-      </CinemaChapter>
+      </footer>
     </>
   );
 };

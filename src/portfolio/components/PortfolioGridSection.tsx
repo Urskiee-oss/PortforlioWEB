@@ -22,7 +22,7 @@ import {
 import type { PortfolioCategory, WorkItem } from '@/types/site';
 import { resolveAssetUrl } from '@/lib/studio-db';
 import { getImmediateThumb, getProjectSlides } from '@/lib/media';
-import { CinemaChapter, CINEMA_EASE } from './MotionPrimitives';
+import { CINEMA_EASE, Reveal, VelocityMarquee } from './MotionPrimitives';
 import { SmartMediaThumb } from './SmartMediaThumb';
 
 type GalleryLayoutMode = 'bento' | 'filmstrip' | 'index';
@@ -424,12 +424,13 @@ export const PortfolioGridSection: React.FC<PortfolioGridSectionProps> = ({
   };
 
   return (
-    <CinemaChapter
-      id="work"
-      ariaLabel="Selected Projects"
-      className="px-[var(--pad)] pt-24 pb-16"
-    >
-      <div className="mx-auto w-full max-w-[1400px]">
+    <>
+      {/* Scroll-Velocity Kinetic Editorial Marquee */}
+      <VelocityMarquee items={marqueeItems} />
+
+      {/* Selected Work Section */}
+      <section id="work" className="relative px-[var(--pad)] py-20 sm:py-28">
+        <div className="mx-auto w-full max-w-[1400px]">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="font-mono-tech m-0 mb-3 inline-flex items-center gap-2.5 text-[11px] font-medium tracking-[0.2em] text-[var(--neutral)] uppercase">
@@ -829,7 +830,8 @@ export const PortfolioGridSection: React.FC<PortfolioGridSectionProps> = ({
               )}
             </div>
           )}
-      </div>
-    </CinemaChapter>
+        </div>
+      </section>
+    </>
   );
 };

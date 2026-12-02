@@ -348,7 +348,7 @@ export const PortfolioApp: React.FC = () => {
       <div className="film-grain" aria-hidden="true" />
       <AmbientCinemaGlow />
       {visualPrefs.customCursor && <CinemaCursor />}
-      {site.motionConfig?.enableScrollRail === true && <ScrollTelemetryRail />}
+      {site.motionConfig?.enableScrollRail !== false && <ScrollTelemetryRail />}
 
       <ShutterIntro config={site.introAnimation} fallbackWord={site.shortName} />
 
@@ -364,7 +364,7 @@ export const PortfolioApp: React.FC = () => {
         hasEditingWork={hasEditingWork}
       />
 
-      <main className="relative z-10 overflow-clip">
+      <main className="relative z-10">
         <HeroSection
           site={site}
           publishedItems={publishedItems}

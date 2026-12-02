@@ -1964,7 +1964,7 @@ export const AdminApp: React.FC = () => {
                       [
                         'enableScrollRail',
                         '24fps SMPTE Scroll Rail',
-                        Boolean(site.motionConfig?.enableScrollRail),
+                        site.motionConfig?.enableScrollRail !== false,
                       ],
                       [
                         'enableManifesto',
@@ -1991,7 +1991,7 @@ export const AdminApp: React.FC = () => {
                             (p) => ({
                               ...p,
                               motionConfig: {
-                                enableScrollRail: p.motionConfig?.enableScrollRail ?? false,
+                                enableScrollRail: p.motionConfig?.enableScrollRail ?? true,
                                 enableManifesto: p.motionConfig?.enableManifesto ?? true,
                                 manifestoQuote: p.motionConfig?.manifestoQuote ?? '',
                                 filmGrain: p.motionConfig?.filmGrain ?? 'subtle',
