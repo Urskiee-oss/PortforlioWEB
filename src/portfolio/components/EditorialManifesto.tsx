@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import clsx from 'clsx';
-import { motion, useScroll, useTransform, type MotionValue } from 'motion/react';
+import { motion, useInView } from 'motion/react';
+import { CinemaChapter, CINEMA_EASE } from './MotionPrimitives';
 
 interface EditorialManifestoProps {
   quote?: string;
@@ -9,37 +10,9 @@ interface EditorialManifestoProps {
 const DEFAULT_QUOTE =
   'Every frame holds a pulse — honest light, intentional movement, and rhythmic pacing that turn fleeting moments into lasting cinema.';
 
-const ScrubWord: React.FC<{
-  word: string;
-  range: [number, number];
-  progress: MotionValue<number>;
-  isAccent: boolean;
-}> = ({ word, range, progress, isAccent }) => {
-  const opacity = useTransform(progress, range, [0.16, 1]);
-  const y = useTransform(progress, range, [8, 0]);
-
-  return (
-    <motion.span
-      style={{ opacity, y }}
-      className={clsx(
-        'mr-[0.28em] inline-block will-change-transform',
-        isAccent && 'font-serif-editorial text-[1.12em] font-medium text-[var(--accent)]',
-      )}
-    >
-      {word}
-    </motion.span>
-  );
-};
-
 export const EditorialManifesto: React.FC<EditorialManifestoProps> = ({ quote }) => {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start 0.85', 'end 0.4'],
-  });
-
-  const floatUp = useTransform(scrollYProgress, [0, 1], [36, -36]);
-  const floatDown = useTransform(scrollYProgress, [0, 1], [-28, 28]);
+  const quoteRef = useRef<HTMLHeadingElement | null>(null);
+  const inView = useInView(quoteRef, { margin: '-34% 0px -34% 0px', amount: 'some' });
 
   const text = (quote && quote.trim()) || DEFAULT_QUOTE;
   const words = text.split(/\s+/).filter(Boolean);
@@ -58,53 +31,46 @@ export const EditorialManifesto: React.FC<EditorialManifestoProps> = ({ quote })
   ]);
 
   return (
-    <section
+    <CinemaChapter
       id="manifesto"
-      ref={sectionRef}
-      aria-label="Creative philosophy"
-      className="relative overflow-hidden border-t border-[var(--line)] bg-[var(--bg)] px-[var(--pad)] py-24 sm:py-34"
+      ariaLabel="Creative philosophy"
+      className="bg-[var(--bg)] px-[var(--pad)] py-24"
     >
-      {/* Parallax Floating Camera Telemetry Chips */}
-      <motion.div
-        aria-hidden="true"
-        style={{ y: floatUp }}
-        className="font-mono-tech pointer-events-none absolute top-12 left-[8%] hidden rounded-full border border-[var(--line)] bg-[var(--surface)]/80 px-3.5 py-1 text-[10px] tracking-[0.18em] text-[var(--muted)] uppercase backdrop-blur-md lg:inline-flex"
-      >
-        24.000 FPS · 180° SHUTTER
-      </motion.div>
-
-      <motion.div
-        aria-hidden="true"
-        style={{ y: floatDown }}
-        className="font-mono-tech pointer-events-none absolute right-[9%] bottom-12 hidden rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] px-3.5 py-1 text-[10px] tracking-[0.18em] text-[var(--accent)] uppercase backdrop-blur-md lg:inline-flex"
-      >
-        RAW CAPTURE → DAVINCI WIDE GAMUT
-      </motion.div>
-
-      <div className="mx-auto max-w-[1120px] text-center">
+      <div className="mx-auto max-w-[1080px] text-center">
         <p className="font-mono-tech m-0 mb-6 inline-flex items-center gap-2 text-[11px] tracking-[0.22em] text-[var(--accent)] uppercase">
           <span>✦</span>
           <span>Director’s Visual Manifesto</span>
           <span>✦</span>
         </p>
 
-        <h2 className="font-display m-0 text-[clamp(1.85rem,4vw,3.5rem)] leading-[1.18] font-bold tracking-[-0.03em] text-[var(--text)]">
+        <h2
+          ref={quoteRef}
+          className="font-display m-0 text-[clamp(1.9rem,4.1vw,3.6rem)] leading-[1.18] font-bold tracking-[-0.03em] text-[var(--text)]"
+        >
           {words.map((word, i) => {
-            const start = i / words.length;
-            const end = Math.min(1, start + 1.5 / words.length);
             const clean = word.toLowerCase();
+            const isAccent = accentKeywords.has(clean);
             return (
-              <ScrubWord
+              <motion.span
                 key={`${word}-${i}`}
-                word={word}
-                range={[start, end]}
-                progress={scrollYProgress}
-                isAccent={accentKeywords.has(clean)}
-              />
+                initial={{ opacity: 0, y: 14 }}
+                animate={inView ? { opacity: 1, y: 0 } : { opacity: 0.14, y: 10 }}
+                transition={{
+                  duration: 0.55,
+                  delay: inView ? Math.min(0.55, i * 0.025) : 0,
+                  ease: CINEMA_EASE,
+                }}
+                className={clsx(
+                  'mr-[0.28em] inline-block will-change-transform',
+                  isAccent && 'font-serif-editorial text-[1.12em] font-medium text-[var(--accent)]',
+                )}
+              >
+                {word}
+              </motion.span>
             );
           })}
         </h2>
       </div>
-    </section>
+    </CinemaChapter>
   );
 };

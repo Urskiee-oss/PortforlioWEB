@@ -18,7 +18,6 @@ import { PortfolioGridSection } from './components/PortfolioGridSection';
 import { EditorialManifesto } from './components/EditorialManifesto';
 import { ScrollTelemetryRail } from './components/ScrollTelemetryRail';
 import { CreatorDossierModal } from './components/CreatorDossierModal';
-import { ColorGradingLab } from './components/ColorGradingLab';
 import { GearAndProcessSection } from './components/GearAndProcessSection';
 import { AboutServicesContact } from './components/AboutServicesContact';
 import { MoodboardDrawer } from './components/MoodboardDrawer';
@@ -349,7 +348,7 @@ export const PortfolioApp: React.FC = () => {
       <div className="film-grain" aria-hidden="true" />
       <AmbientCinemaGlow />
       {visualPrefs.customCursor && <CinemaCursor />}
-      {site.motionConfig?.enableScrollRail !== false && <ScrollTelemetryRail />}
+      {site.motionConfig?.enableScrollRail === true && <ScrollTelemetryRail />}
 
       <ShutterIntro config={site.introAnimation} fallbackWord={site.shortName} />
 
@@ -365,7 +364,7 @@ export const PortfolioApp: React.FC = () => {
         hasEditingWork={hasEditingWork}
       />
 
-      <main className="relative z-10">
+      <main className="relative z-10 overflow-clip">
         <HeroSection
           site={site}
           publishedItems={publishedItems}
@@ -387,11 +386,6 @@ export const PortfolioApp: React.FC = () => {
         {site.motionConfig?.enableManifesto !== false && (
           <EditorialManifesto quote={site.motionConfig?.manifestoQuote} />
         )}
-
-        <ColorGradingLab
-          publishedItems={publishedItems}
-          onInquireGrading={() => handleInquireFromLightbox('Editing')}
-        />
 
         <GearAndProcessSection sampleImageSrc={site.hero?.bgImage} />
 

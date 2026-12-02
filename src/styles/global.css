@@ -57,8 +57,16 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 88px;
+  scroll-padding-top: 0;
+  scroll-snap-type: y mandatory;
   background: var(--bg);
+  overscroll-behavior: none;
+}
+
+.cinema-chapter {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  min-height: 100dvh;
 }
 
 body {
@@ -67,6 +75,7 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   transition: background-color 0.35s var(--ease-cinema), color 0.35s var(--ease-cinema);

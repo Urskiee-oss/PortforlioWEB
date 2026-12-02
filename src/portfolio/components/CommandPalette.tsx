@@ -13,7 +13,6 @@ import {
   Palette,
   Search,
   Settings,
-  Sliders,
   Sun,
   X,
 } from 'lucide-react';
@@ -102,17 +101,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       });
 
     const navActions: PaletteAction[] = [
-      {
-        id: 'jump-color-lab',
-        group: 'Interactive Sections',
-        title: 'Open Color Grading & Film Look Lab',
-        subtitle: 'Compare S-Log3 Raw vs Final Grade & test LUT presets',
-        icon: <Sliders className="h-4 w-4 text-[#e8c07d]" />,
-        run: () => {
-          onClose();
-          document.getElementById('color-lab')?.scrollIntoView({ behavior: 'smooth' });
-        },
-      },
       {
         id: 'jump-work',
         group: 'Interactive Sections',
@@ -259,7 +247,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to project, contact sheet, Color Lab, or action..."
+            placeholder="Jump to project, contact sheet, dossier, or action..."
             className="flex-1 bg-transparent text-sm text-white placeholder:text-[#8c8a84] focus:outline-none"
           />
           <button

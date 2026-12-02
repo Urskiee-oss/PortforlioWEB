@@ -6,11 +6,10 @@ const CHAPTERS = [
   { id: 'top', code: '00', label: 'Hero' },
   { id: 'work', code: '01', label: 'Work' },
   { id: 'manifesto', code: '✦', label: 'Vision' },
-  { id: 'color-lab', code: '02', label: 'Color' },
-  { id: 'gear', code: '03', label: 'Kit' },
-  { id: 'about', code: '04', label: 'About' },
-  { id: 'services', code: '05', label: 'Services' },
-  { id: 'contact', code: '06', label: 'Book' },
+  { id: 'gear', code: '02', label: 'Kit' },
+  { id: 'about', code: '03', label: 'About' },
+  { id: 'services', code: '04', label: 'Services' },
+  { id: 'contact', code: '05', label: 'Book' },
 ];
 
 function formatSmpteTimecode(progress: number): string {

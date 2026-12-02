@@ -768,7 +768,7 @@ export const AdminApp: React.FC = () => {
                     Awwwards-Ready Showcase
                   </p>
                   <p className="m-0 mt-1 text-[11px] text-[#8c8a84]">
-                    Color Lab, 35mm Reel, Optical Loupe &amp; Cmd+K active.
+                    SMPTE Rail, 35mm Reel, Optical Loupe &amp; Cmd+K active.
                   </p>
                 </div>
 
@@ -1964,7 +1964,7 @@ export const AdminApp: React.FC = () => {
                       [
                         'enableScrollRail',
                         '24fps SMPTE Scroll Rail',
-                        site.motionConfig?.enableScrollRail !== false,
+                        Boolean(site.motionConfig?.enableScrollRail),
                       ],
                       [
                         'enableManifesto',
@@ -1991,7 +1991,7 @@ export const AdminApp: React.FC = () => {
                             (p) => ({
                               ...p,
                               motionConfig: {
-                                enableScrollRail: p.motionConfig?.enableScrollRail ?? true,
+                                enableScrollRail: p.motionConfig?.enableScrollRail ?? false,
                                 enableManifesto: p.motionConfig?.enableManifesto ?? true,
                                 manifestoQuote: p.motionConfig?.manifestoQuote ?? '',
                                 filmGrain: p.motionConfig?.filmGrain ?? 'subtle',

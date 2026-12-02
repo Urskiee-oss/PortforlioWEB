@@ -40,6 +40,82 @@ export const Reveal: React.FC<RevealProps> = ({
   );
 };
 
+interface CinemaChapterProps {
+  id?: string;
+  ariaLabel?: string;
+  initiallyActive?: boolean;
+  className?: string;
+  innerClassName?: string;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+}
+
+/**
+ * Full-screen scroll-snap chapter stage:
+ * Keeps chapter contents completely hidden (opacity 0) until scrolled into the active viewport band,
+ * and fades previous chapters out so only the active section's content is ever visible on screen.
+ */
+export const CinemaChapter: React.FC<CinemaChapterProps> = ({
+  id,
+  ariaLabel,
+  initiallyActive = false,
+  className,
+  innerClassName,
+  style,
+  children,
+}) => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const inCenterBand = useInView(sectionRef, {
+    margin: '-36% 0px -36% 0px',
+    amount: 'some',
+  });
+  const [atTop, setAtTop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.scrollY < 120 : true,
+  );
+
+  useEffect(() => {
+    if (!initiallyActive) return;
+    const onScroll = () => {
+      setAtTop(window.scrollY < 120);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [initiallyActive]);
+
+  const isActive = inCenterBand || (initiallyActive && atTop);
+
+  return (
+    <section
+      id={id}
+      ref={sectionRef}
+      aria-label={ariaLabel}
+      style={style}
+      className={clsx(
+        'cinema-chapter relative flex flex-col justify-center overflow-x-clip',
+        className,
+      )}
+    >
+      <motion.div
+        initial={initiallyActive ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 36, scale: 0.985 }}
+        animate={
+          isActive
+            ? { opacity: 1, y: 0, scale: 1 }
+            : { opacity: 0, y: 32, scale: 0.985 }
+        }
+        transition={{ duration: 0.65, ease: CINEMA_EASE }}
+        className={clsx(
+          'w-full will-change-[transform,opacity]',
+          !isActive && 'pointer-events-none select-none',
+          innerClassName,
+        )}
+      >
+        {children}
+      </motion.div>
+    </section>
+  );
+};
+
 export const AnimatedCounter: React.FC<{
   target: number;
   suffix?: string;
