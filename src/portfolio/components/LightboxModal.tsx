@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import {
+  Activity,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -10,6 +11,7 @@ import {
   Film,
   Grid2x2,
   Image as ImageIcon,
+  Keyboard,
   Link2,
   Maximize2,
   Minimize2,
@@ -43,6 +45,144 @@ interface LightboxModalProps {
   onSelectGlobalIndex: (globalIndex: number) => void;
   onInquireCategory: (category: string) => void;
 }
+
+const LiveFrameHistogram: React.FC<{ imageSrc: string }> = ({ imageSrc }) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [dims, setDims] = useState<{ w: number; h: number; ev: string } | null>(null);
+
+  useEffect(() => {
+    if (!imageSrc) return;
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (cancelled) return;
+      const w = img.naturalWidth || 0;
+      const h = img.naturalHeight || 0;
+
+      const sampleW = 96;
+      const sampleH = 64;
+      const off = document.createElement('canvas');
+      off.width = sampleW;
+      off.height = sampleH;
+      const octx = off.getContext('2d');
+      if (!octx) return;
+
+      try {
+        octx.drawImage(img, 0, 0, sampleW, sampleH);
+        const data = octx.getImageData(0, 0, sampleW, sampleH).data;
+        const bins = 48;
+        const rHist = new Array<number>(bins).fill(0);
+        const gHist = new Array<number>(bins).fill(0);
+        const bHist = new Array<number>(bins).fill(0);
+        const lHist = new Array<number>(bins).fill(0);
+        let lumSum = 0;
+        const totalPx = sampleW * sampleH;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          lumSum += lum;
+          rHist[Math.min(bins - 1, Math.floor((r / 256) * bins))]++;
+          gHist[Math.min(bins - 1, Math.floor((g / 256) * bins))]++;
+          bHist[Math.min(bins - 1, Math.floor((b / 256) * bins))]++;
+          lHist[Math.min(bins - 1, Math.floor((lum / 256) * bins))]++;
+        }
+
+        const avgIre = Math.round((lumSum / Math.max(1, totalPx) / 255) * 100);
+        setDims({ w, h, ev: `${avgIre} IRE` });
+
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const cw = canvas.width;
+        const ch = canvas.height;
+        ctx.clearRect(0, 0, cw, ch);
+
+        // Subtle IRE gridlines
+        ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+        ctx.lineWidth = 1;
+        for (const pct of [0.25, 0.5, 0.75]) {
+          ctx.beginPath();
+          ctx.moveTo(cw * pct, 0);
+          ctx.lineTo(cw * pct, ch);
+          ctx.stroke();
+        }
+
+        const maxVal = Math.max(1, ...rHist, ...gHist, ...bHist, ...lHist);
+
+        const drawChannel = (hist: number[], stroke: string, fill: string) => {
+          ctx.beginPath();
+          ctx.moveTo(0, ch);
+          for (let i = 0; i < bins; i++) {
+            const x = (i / (bins - 1)) * cw;
+            const norm = Math.pow(hist[i] / maxVal, 0.68);
+            const y = ch - norm * (ch - 6);
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(cw, ch);
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+
+          ctx.beginPath();
+          for (let i = 0; i < bins; i++) {
+            const x = (i / (bins - 1)) * cw;
+            const norm = Math.pow(hist[i] / maxVal, 0.68);
+            const y = ch - norm * (ch - 6);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+        };
+
+        drawChannel(rHist, 'rgba(248,113,113,0.75)', 'rgba(248,113,113,0.14)');
+        drawChannel(gHist, 'rgba(74,222,128,0.72)', 'rgba(74,222,128,0.12)');
+        drawChannel(bHist, 'rgba(96,165,250,0.78)', 'rgba(96,165,250,0.14)');
+        drawChannel(lHist, 'rgba(232,192,125,0.95)', 'rgba(232,192,125,0.16)');
+      } catch {
+        setDims({ w, h, ev: 'RAW' });
+      }
+    };
+    img.src = imageSrc;
+    return () => {
+      cancelled = true;
+    };
+  }, [imageSrc]);
+
+  return (
+    <div className="rounded-2xl border border-white/10 bg-[#0b0b0e] p-3.5">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="font-mono-tech inline-flex items-center gap-1.5 text-[10px] tracking-[0.16em] text-[#e8c07d] uppercase">
+          <Activity className="h-3 w-3" />
+          <span>RGB / Luma Scope</span>
+        </span>
+        {dims && dims.w > 0 && (
+          <span className="font-mono-tech text-[10px] text-[#9f9c95]">
+            {dims.w}×{dims.h} · {dims.ev}
+          </span>
+        )}
+      </div>
+      <canvas
+        ref={canvasRef}
+        width={280}
+        height={64}
+        className="block h-16 w-full rounded-lg bg-[#070709]"
+      />
+      <div className="font-mono-tech mt-1.5 flex justify-between text-[9px] tracking-[0.12em] text-[#6f6d68] uppercase">
+        <span>Shadows</span>
+        <span>Midtones</span>
+        <span>Highlights</span>
+      </div>
+    </div>
+  );
+};
 
 const StageSlideRenderer: React.FC<{
   slide: GallerySlide;
@@ -763,6 +903,10 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
               </button>
             )}
 
+            {currentSlide?.type === 'image' && (
+              <LiveFrameHistogram imageSrc={resolveAssetUrl(currentSlide.src)} />
+            )}
+
             {(item.breakdown || []).length > 0 && (
               <div className="border-t border-white/10 pt-4">
                 <span className="font-mono-tech mb-2.5 block text-[10px] tracking-[0.18em] text-[#8c8a84] uppercase">
@@ -778,6 +922,19 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                 </ul>
               </div>
             )}
+
+            <div className="rounded-xl border border-white/8 bg-white/[0.02] px-3.5 py-2.5">
+              <div className="font-mono-tech flex flex-wrap items-center gap-x-3 gap-y-1 text-[9.5px] tracking-[0.08em] text-[#8c8a84] uppercase">
+                <span className="inline-flex items-center gap-1 text-[#d4d1ca]">
+                  <Keyboard className="h-3 w-3 text-[#e8c07d]" /> Keys:
+                </span>
+                <span>←/→ Frame</span>
+                <span>[/] Project</span>
+                <span>G Sheet</span>
+                <span>Z Loupe</span>
+                <span>F Theater</span>
+              </div>
+            </div>
 
             <div className="mt-2 border-t border-white/10 pt-4">
               <button

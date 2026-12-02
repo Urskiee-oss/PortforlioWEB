@@ -13,6 +13,7 @@ import {
   EyeOff,
   FolderKanban,
   GripVertical,
+  Images,
   Laptop,
   LayoutDashboard,
   Link2,
@@ -65,6 +66,7 @@ import { ProjectEditorModal } from './ProjectEditorModal';
 type AdminTab =
   | 'dashboard'
   | 'portfolio'
+  | 'media'
   | 'hero'
   | 'about'
   | 'services'
@@ -115,6 +117,7 @@ export const AdminApp: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
   const [saveLabel, setSaveLabel] = useState<string>('Loading Studio...');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [mediaSearch, setMediaSearch] = useState<string>('');
 
   // Authenticated Admin Session
   const [authUser, setAuthUser] = useState<string | null>(() => {
@@ -450,6 +453,21 @@ export const AdminApp: React.FC = () => {
     );
   }
 
+  const allMediaAssets = site.work.flatMap((w, projectIdx) => {
+    const slides = getProjectSlides(w);
+    return slides.map((s, slideIdx) => ({
+      key: `${w.id}-${slideIdx}-${s.src}`,
+      projectIdx,
+      projectTitle: w.title,
+      projectCategory: w.category,
+      slideIdx,
+      type: s.type,
+      src: s.src,
+      poster: s.poster || w.poster,
+      caption: s.caption || '',
+    }));
+  });
+
   const navItems: Array<{ id: AdminTab; label: string; icon: React.ReactNode; badge?: number }> = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="h-4 w-4" /> },
     {
@@ -457,6 +475,12 @@ export const AdminApp: React.FC = () => {
       label: 'Portfolio Projects',
       icon: <FolderKanban className="h-4 w-4" />,
       badge: site.work.length,
+    },
+    {
+      id: 'media',
+      label: 'Media Inspector',
+      icon: <Images className="h-4 w-4" />,
+      badge: allMediaAssets.length,
     },
     { id: 'hero', label: 'Hero & Showreel', icon: <Sparkles className="h-4 w-4" /> },
     { id: 'about', label: 'About & Toolkit', icon: <User className="h-4 w-4" /> },
@@ -467,7 +491,7 @@ export const AdminApp: React.FC = () => {
       badge: site.services.length,
     },
     { id: 'contact', label: 'Contact & Socials', icon: <Mail className="h-4 w-4" /> },
-    { id: 'appearance', label: 'Theme & Colors', icon: <Palette className="h-4 w-4" /> },
+    { id: 'appearance', label: 'Theme & Motion', icon: <Palette className="h-4 w-4" /> },
     { id: 'publish', label: 'Publish & Backup', icon: <CloudUpload className="h-4 w-4" /> },
   ];
 
@@ -480,7 +504,7 @@ export const AdminApp: React.FC = () => {
             uri<span className="text-[#e8c07d]">.</span>visuals
           </a>
           <span className="font-mono-tech rounded-full border border-[#e8c07d]/40 bg-[#e8c07d]/12 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-[#e8c07d] uppercase">
-            Studio v2
+            Studio v3
           </span>
 
           <div className="flex items-center gap-1 rounded-full border border-white/12 bg-white/5 p-0.5">
@@ -1751,10 +1775,104 @@ export const AdminApp: React.FC = () => {
             </div>
           )}
 
+          {/* ============ MEDIA ASSET INSPECTOR ============ */}
+          {activeTab === 'media' && (
+            <div className="mx-auto max-w-5xl space-y-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <h1 className="font-display m-0 text-2xl font-bold">
+                    Media Library &amp; Asset Inspector
+                  </h1>
+                  <p className="m-0 mt-1 text-xs text-[#8c8a84]">
+                    Browse all {allMediaAssets.length} photographs and films across {site.work.length}{' '}
+                    projects. Copy asset paths or jump straight into any project editor.
+                  </p>
+                </div>
+                <input
+                  type="search"
+                  value={mediaSearch}
+                  onChange={(e) => setMediaSearch(e.target.value)}
+                  placeholder="Filter by project, caption, or filename..."
+                  className="w-64 rounded-full border border-white/14 bg-[#131318] px-4 py-2 text-xs text-white placeholder:text-[#787670] focus:border-[#e8c07d] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
+                {allMediaAssets
+                  .filter((asset) => {
+                    const q = mediaSearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      asset.projectTitle.toLowerCase().includes(q) ||
+                      asset.src.toLowerCase().includes(q) ||
+                      asset.caption.toLowerCase().includes(q) ||
+                      asset.projectCategory.toLowerCase().includes(q)
+                    );
+                  })
+                  .map((asset) => {
+                    const thumbSrc =
+                      asset.type === 'video'
+                        ? resolveAssetUrl(asset.poster || '')
+                        : resolveAssetUrl(asset.src);
+                    return (
+                      <div
+                        key={asset.key}
+                        className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#131318] transition-colors hover:border-[#e8c07d]/50"
+                      >
+                        <div className="relative aspect-[4/3] w-full overflow-hidden bg-black">
+                          <SmartMediaThumb src={thumbSrc} alt={asset.projectTitle} />
+                          <span className="font-mono-tech absolute top-2 left-2 rounded-full border border-white/15 bg-black/75 px-2 py-0.5 text-[9.5px] text-[#e8c07d] uppercase backdrop-blur-md">
+                            {asset.type} · #{asset.slideIdx + 1}
+                          </span>
+                        </div>
+                        <div className="flex flex-1 flex-col justify-between gap-2 p-3">
+                          <div>
+                            <p className="font-display m-0 truncate text-xs font-bold text-white">
+                              {asset.projectTitle}
+                            </p>
+                            <p className="font-mono-tech m-0 mt-0.5 truncate text-[10px] text-[#8c8a84]">
+                              {asset.src}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1.5 border-t border-white/8 pt-2">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await navigator.clipboard.writeText(asset.src);
+                                  showToast(`Copied path: ${asset.src}`);
+                                } catch {
+                                  // ignore
+                                }
+                              }}
+                              className="font-mono-tech inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-white/12 bg-white/5 px-2 py-1 text-[10px] text-[#d4d1ca] hover:border-[#e8c07d] hover:text-[#e8c07d]"
+                            >
+                              <Copy className="h-3 w-3" />
+                              <span>Copy Path</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingIndex(asset.projectIdx)}
+                              className="font-mono-tech inline-flex items-center justify-center gap-1 rounded-lg border border-[#e8c07d]/35 bg-[#e8c07d]/10 px-2.5 py-1 text-[10px] font-semibold text-[#e8c07d] hover:bg-[#e8c07d] hover:text-[#0a0a0b]"
+                            >
+                              <Edit3 className="h-3 w-3" />
+                              <span>Edit</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+            </div>
+          )}
+
           {/* ============ APPEARANCE & THEME ============ */}
           {activeTab === 'appearance' && (
             <div className="mx-auto max-w-4xl space-y-6">
-              <h1 className="font-display m-0 text-2xl font-bold">Theme &amp; Studio Palette</h1>
+              <h1 className="font-display m-0 text-2xl font-bold">
+                Theme, Motion &amp; Experience Studio
+              </h1>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {THEME_PRESETS.map((preset) => (
@@ -1826,6 +1944,126 @@ export const AdminApp: React.FC = () => {
                     />
                   </label>
                 ))}
+              </div>
+
+              {/* Motion & Studio Experience Configuration */}
+              <div className="space-y-4 rounded-2xl border border-white/10 bg-[#131318] p-5">
+                <div>
+                  <h2 className="font-display m-0 text-base font-bold text-white">
+                    Scroll Choreography &amp; Cinema Controls
+                  </h2>
+                  <p className="m-0 mt-0.5 text-xs text-[#8c8a84]">
+                    Configure scroll-linked animations, the editorial manifesto quote, default 35mm
+                    film grain, and the custom reticle cursor.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {(
+                    [
+                      [
+                        'enableScrollRail',
+                        '24fps SMPTE Scroll Rail',
+                        site.motionConfig?.enableScrollRail !== false,
+                      ],
+                      [
+                        'enableManifesto',
+                        'Scroll-Scrubbed Manifesto',
+                        site.motionConfig?.enableManifesto !== false,
+                      ],
+                      [
+                        'enableCustomCursor',
+                        'Cinema Reticle Cursor',
+                        site.motionConfig?.enableCustomCursor !== false,
+                      ],
+                    ] as const
+                  ).map(([field, label, checked]) => (
+                    <label
+                      key={field}
+                      className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0c0c10] px-3.5 py-3"
+                    >
+                      <span className="text-xs font-medium text-[#e4e2dc]">{label}</span>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) =>
+                          commitChange(
+                            (p) => ({
+                              ...p,
+                              motionConfig: {
+                                enableScrollRail: p.motionConfig?.enableScrollRail ?? true,
+                                enableManifesto: p.motionConfig?.enableManifesto ?? true,
+                                manifestoQuote: p.motionConfig?.manifestoQuote ?? '',
+                                filmGrain: p.motionConfig?.filmGrain ?? 'subtle',
+                                enableCustomCursor: p.motionConfig?.enableCustomCursor ?? true,
+                                [field]: e.target.checked,
+                              },
+                            }),
+                            `Updated ${label}`,
+                          )
+                        }
+                        className="h-4 w-4 accent-[#e8c07d]"
+                      />
+                    </label>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <label className="grid gap-1.5 sm:col-span-2">
+                    <span className="font-mono-tech text-[10px] text-[#a1a09a] uppercase">
+                      Scroll-Scrubbed Editorial Manifesto Quote
+                    </span>
+                    <textarea
+                      rows={2}
+                      value={
+                        site.motionConfig?.manifestoQuote ??
+                        'Every frame holds a pulse — sculpted with deliberate shadow, kinetic rhythm, and honest human light so fleeting moments endure like cinema.'
+                      }
+                      onChange={(e) =>
+                        commitChange((p) => ({
+                          ...p,
+                          motionConfig: {
+                            enableScrollRail: p.motionConfig?.enableScrollRail ?? true,
+                            enableManifesto: p.motionConfig?.enableManifesto ?? true,
+                            filmGrain: p.motionConfig?.filmGrain ?? 'subtle',
+                            enableCustomCursor: p.motionConfig?.enableCustomCursor ?? true,
+                            manifestoQuote: e.target.value,
+                          },
+                        }))
+                      }
+                      className="rounded-xl border border-white/14 bg-[#0a0a0d] px-3.5 py-2.5 text-xs leading-relaxed text-white"
+                    />
+                  </label>
+
+                  <label className="grid gap-1.5">
+                    <span className="font-mono-tech text-[10px] text-[#a1a09a] uppercase">
+                      Default 35mm Film Grain
+                    </span>
+                    <select
+                      value={site.motionConfig?.filmGrain ?? 'subtle'}
+                      onChange={(e) =>
+                        commitChange(
+                          (p) => ({
+                            ...p,
+                            motionConfig: {
+                              enableScrollRail: p.motionConfig?.enableScrollRail ?? true,
+                              enableManifesto: p.motionConfig?.enableManifesto ?? true,
+                              manifestoQuote: p.motionConfig?.manifestoQuote ?? '',
+                              enableCustomCursor: p.motionConfig?.enableCustomCursor ?? true,
+                              filmGrain: e.target.value as 'off' | 'subtle' | 'heavy',
+                            },
+                          }),
+                          'Changed default film grain',
+                        )
+                      }
+                      className="h-10 rounded-xl border border-white/14 bg-[#0a0a0d] px-3 text-xs text-white"
+                    >
+                      <option value="off">Off (Digital Clean)</option>
+                      <option value="subtle">Subtle (Kodak 5219 Fine)</option>
+                      <option value="heavy">Heavy (16mm Halide Texture)</option>
+                    </select>
+                  </label>
+                </div>
               </div>
             </div>
           )}

@@ -1,11 +1,16 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { motion } from 'motion/react';
-import { ArrowRight, ArrowUpRight, Clock, Film, Layers, Play } from 'lucide-react';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { ArrowRight, ArrowUpRight, Clock, FileText, Film, Layers, Play } from 'lucide-react';
 import type { SiteData, WorkItem } from '@/types/site';
 import { resolveAssetUrl } from '@/lib/studio-db';
 import { getImmediateThumb, getProjectSlides } from '@/lib/media';
-import { AnimatedCounter, CINEMA_EASE, useManilaClock } from './MotionPrimitives';
+import {
+  AnimatedCounter,
+  CINEMA_EASE,
+  HeroScrollMedallion,
+  useManilaClock,
+} from './MotionPrimitives';
 import { SmartMediaThumb } from './SmartMediaThumb';
 
 interface HeroSectionProps {
@@ -13,6 +18,7 @@ interface HeroSectionProps {
   publishedItems: Array<{ item: WorkItem; globalIndex: number }>;
   colorScheme: 'dark' | 'light';
   onOpenProject: (globalIndex: number, mode?: 'media' | 'compare' | 'sheet') => void;
+  onOpenDossier?: () => void;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
@@ -20,7 +26,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   publishedItems,
   colorScheme,
   onOpenProject,
+  onOpenDossier,
 }) => {
+  const heroSectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroSectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const bgParallaxY = useTransform(scrollYProgress, [0, 1], ['0%', '16%']);
+  const bgParallaxScale = useTransform(scrollYProgress, [0, 1], [1, 1.07]);
   const hero = site.hero;
   const bgMode = hero.bgMode || (hero.reelImages?.length ? 'reel' : hero.video ? 'video' : 'image');
 
@@ -83,11 +97,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <section
+      ref={heroSectionRef}
       aria-label="Introduction"
-      className="relative flex min-h-[100svh] items-center overflow-hidden border-b border-[var(--line)] px-[var(--pad)] pt-28 pb-12 sm:pt-32 sm:pb-16"
+      className="relative flex min-h-[100svh] items-center overflow-hidden border-b border-[var(--line)] px-[var(--pad)] pt-28 pb-10 sm:pt-32 sm:pb-12"
     >
-      {/* Background Media Layer */}
-      <div className="pointer-events-none absolute -inset-y-[3%] inset-x-0 z-0 overflow-hidden">
+      {/* Scroll-Linked Parallax Background Media Layer */}
+      <motion.div
+        style={{ y: bgParallaxY, scale: bgParallaxScale }}
+        className="pointer-events-none absolute -inset-y-[6%] inset-x-0 z-0 overflow-hidden will-change-transform"
+      >
         <div
           className="absolute inset-0"
           style={{
@@ -148,7 +166,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 : `radial-gradient(60% 55% at 80% 22%, rgba(232, 192, 125, 0.1) 0%, transparent 62%), radial-gradient(76% 76% at 20% 56%, rgba(10, 10, 11, ${(overlayPct / 100).toFixed(2)}) 0%, transparent 74%), linear-gradient(180deg, rgba(10, 10, 11, ${(overlayPct / 100).toFixed(2)}) 0%, rgba(10, 10, 11, ${((overlayPct * 0.62) / 100).toFixed(2)}) 44%, rgba(10, 10, 11, 0.9) 87%, var(--bg) 100%)`,
           }}
         />
-      </div>
+      </motion.div>
 
       {/* Subtle Cinema Viewfinder Reticles */}
       <div
@@ -246,6 +264,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               >
                 <span>{hero.secondaryCta || 'Get in Touch'}</span>
               </a>
+              {onOpenDossier && (
+                <button
+                  type="button"
+                  onClick={onOpenDossier}
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)]/75 px-5 py-3.5 text-xs font-semibold tracking-[0.08em] text-[var(--neutral)] uppercase backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-line)] hover:text-[var(--accent)]"
+                >
+                  <FileText className="h-3.5 w-3.5 text-[var(--accent)]" />
+                  <span>Studio Dossier</span>
+                </button>
+              )}
             </motion.div>
 
             {/* Cinema Reel Interactive Frame Scrub Pills */}
@@ -479,6 +507,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </dd>
           </div>
         </motion.dl>
+
+        {/* Standout Rotating Aperture Scroll-Down Animation */}
+        <HeroScrollMedallion targetHref="#work" />
       </div>
     </section>
   );

@@ -5,6 +5,7 @@ import {
   Camera,
   Check,
   Copy,
+  FileText,
   Film,
   Grid2x2,
   Mail,
@@ -27,6 +28,7 @@ interface CommandPaletteProps {
   colorScheme: 'dark' | 'light';
   onToggleColorScheme: () => void;
   onOpenProject: (globalIndex: number, mode?: 'media' | 'compare' | 'sheet') => void;
+  onOpenDossier?: () => void;
 }
 
 interface PaletteAction {
@@ -46,6 +48,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   colorScheme,
   onToggleColorScheme,
   onOpenProject,
+  onOpenDossier,
 }) => {
   const [query, setQuery] = useState('');
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -119,6 +122,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         run: () => {
           onClose();
           document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
+        },
+      },
+      {
+        id: 'open-dossier',
+        group: 'Booking & Studio',
+        title: 'Open Studio Capability Dossier & Save vCard',
+        subtitle: 'Printable creative credentials sheet & 1-click .vcf contact card',
+        icon: <FileText className="h-4 w-4 text-[#e8c07d]" />,
+        run: () => {
+          onClose();
+          onOpenDossier?.();
         },
       },
       {

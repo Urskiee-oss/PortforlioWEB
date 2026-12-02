@@ -12,9 +12,12 @@ import { ShutterIntro } from './components/ShutterIntro';
 import { CinemaCursor } from './components/CinemaCursor';
 import { AmbientCinemaGlow } from './components/MotionPrimitives';
 import { CommandPalette } from './components/CommandPalette';
-import { FloatingNav } from './components/FloatingNav';
+import { FloatingNav, type VisitorVisualPrefs } from './components/FloatingNav';
 import { HeroSection } from './components/HeroSection';
 import { PortfolioGridSection } from './components/PortfolioGridSection';
+import { EditorialManifesto } from './components/EditorialManifesto';
+import { ScrollTelemetryRail } from './components/ScrollTelemetryRail';
+import { CreatorDossierModal } from './components/CreatorDossierModal';
 import { ColorGradingLab } from './components/ColorGradingLab';
 import { GearAndProcessSection } from './components/GearAndProcessSection';
 import { AboutServicesContact } from './components/AboutServicesContact';
@@ -22,6 +25,7 @@ import { MoodboardDrawer } from './components/MoodboardDrawer';
 import { LightboxModal, type LightboxViewMode } from './components/LightboxModal';
 
 const SHORTLIST_KEY = 'uri_visuals_moodboard_shortlist';
+const VISITOR_PREFS_KEY = 'uri_visuals_visitor_prefs';
 
 export const PortfolioApp: React.FC = () => {
   const [liveSite, setLiveSite] = useState<SiteData | null>(null);
@@ -52,6 +56,45 @@ export const PortfolioApp: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<'all' | PortfolioCategory>('all');
   const [selectedProjectType, setSelectedProjectType] = useState<string>('');
   const [paletteOpen, setPaletteOpen] = useState<boolean>(false);
+  const [dossierOpen, setDossierOpen] = useState<boolean>(false);
+
+  const [hasStoredVisualPrefs] = useState<boolean>(() => {
+    try {
+      return Boolean(localStorage.getItem(VISITOR_PREFS_KEY));
+    } catch {
+      return false;
+    }
+  });
+
+  const [visualPrefs, setVisualPrefs] = useState<VisitorVisualPrefs>(() => {
+    try {
+      const raw = localStorage.getItem(VISITOR_PREFS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<VisitorVisualPrefs>;
+        return {
+          accentHex: parsed.accentHex || '#e8c07d',
+          filmGrain: parsed.filmGrain || 'subtle',
+          customCursor: parsed.customCursor !== false,
+        };
+      }
+    } catch {
+      // ignore
+    }
+    return {
+      accentHex: '#e8c07d',
+      filmGrain: 'subtle',
+      customCursor: true,
+    };
+  });
+
+  const handleChangeVisualPrefs = useCallback((next: VisitorVisualPrefs) => {
+    setVisualPrefs(next);
+    try {
+      localStorage.setItem(VISITOR_PREFS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [lightboxMode, setLightboxMode] = useState<LightboxViewMode>('media');
@@ -82,9 +125,26 @@ export const PortfolioApp: React.FC = () => {
       if (site.theme.bgCharcoal) root.style.setProperty('--bg-charcoal', site.theme.bgCharcoal);
       if (site.theme.text) root.style.setProperty('--text', site.theme.text);
       if (site.theme.neutral) root.style.setProperty('--neutral', site.theme.neutral);
-      if (site.theme.accent) root.style.setProperty('--accent', site.theme.accent);
     }
-  }, [site]);
+    if (!hasStoredVisualPrefs) {
+      setVisualPrefs({
+        accentHex: site.theme?.accent || '#e8c07d',
+        filmGrain: site.motionConfig?.filmGrain || 'subtle',
+        customCursor: site.motionConfig?.enableCustomCursor !== false,
+      });
+    }
+  }, [site, hasStoredVisualPrefs]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--accent', visualPrefs.accentHex);
+    const grainMap: Record<VisitorVisualPrefs['filmGrain'], string> = {
+      off: '0',
+      subtle: '0.028',
+      heavy: '0.062',
+    };
+    root.style.setProperty('--grain-opacity', grainMap[visualPrefs.filmGrain] || '0.028');
+  }, [visualPrefs]);
 
   const toggleShortlist = useCallback((id: string) => {
     setShortlistedIds((prev) => {
@@ -288,7 +348,8 @@ export const PortfolioApp: React.FC = () => {
     <div id="top" className="relative min-h-screen">
       <div className="film-grain" aria-hidden="true" />
       <AmbientCinemaGlow />
-      <CinemaCursor />
+      {visualPrefs.customCursor && <CinemaCursor />}
+      {site.motionConfig?.enableScrollRail !== false && <ScrollTelemetryRail />}
 
       <ShutterIntro config={site.introAnimation} fallbackWord={site.shortName} />
 
@@ -298,6 +359,9 @@ export const PortfolioApp: React.FC = () => {
         onToggleColorScheme={toggleColorScheme}
         onSelectCategory={setActiveCategory}
         onOpenCommandPalette={() => setPaletteOpen(true)}
+        onOpenDossier={() => setDossierOpen(true)}
+        visualPrefs={visualPrefs}
+        onChangeVisualPrefs={handleChangeVisualPrefs}
         hasEditingWork={hasEditingWork}
       />
 
@@ -307,6 +371,7 @@ export const PortfolioApp: React.FC = () => {
           publishedItems={publishedItems}
           colorScheme={colorScheme}
           onOpenProject={(idx, m) => openProject(idx, m, 0)}
+          onOpenDossier={() => setDossierOpen(true)}
         />
 
         <PortfolioGridSection
@@ -318,6 +383,10 @@ export const PortfolioApp: React.FC = () => {
           onToggleShortlist={toggleShortlist}
           onOpenProject={openProject}
         />
+
+        {site.motionConfig?.enableManifesto !== false && (
+          <EditorialManifesto quote={site.motionConfig?.manifestoQuote} />
+        )}
 
         <ColorGradingLab
           publishedItems={publishedItems}
@@ -386,6 +455,13 @@ export const PortfolioApp: React.FC = () => {
         colorScheme={colorScheme}
         onToggleColorScheme={toggleColorScheme}
         onOpenProject={(idx, m) => openProject(idx, m, 0)}
+        onOpenDossier={() => setDossierOpen(true)}
+      />
+
+      <CreatorDossierModal
+        open={dossierOpen}
+        onClose={() => setDossierOpen(false)}
+        site={site}
       />
 
       <LightboxModal

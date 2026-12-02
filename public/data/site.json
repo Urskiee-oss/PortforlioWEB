@@ -499,7 +499,15 @@
     "bg": "#0a0a0a",
     "bgCharcoal": "#121213",
     "text": "#f5f5f3",
-    "neutral": "#d4d2cc"
+    "neutral": "#d4d2cc",
+    "accent": "#e8c07d"
+  },
+  "motionConfig": {
+    "enableScrollRail": true,
+    "enableManifesto": true,
+    "manifestoQuote": "Every frame holds a pulse — honest light, intentional movement, and rhythmic pacing that turn fleeting moments into lasting cinema.",
+    "filmGrain": "subtle",
+    "enableCustomCursor": true
   },
   "_publishedAt": 1795518476071
 }

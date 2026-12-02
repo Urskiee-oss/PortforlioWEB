@@ -95,6 +95,14 @@ export interface ThemeConfig {
   accent?: string;
 }
 
+export interface MotionStudioConfig {
+  enableScrollRail?: boolean;
+  enableManifesto?: boolean;
+  manifestoQuote?: string;
+  filmGrain?: 'off' | 'subtle' | 'heavy';
+  enableCustomCursor?: boolean;
+}
+
 export interface SiteData {
   tabTitle: string;
   name: string;
@@ -108,6 +116,7 @@ export interface SiteData {
   services: ServiceItem[];
   contact: ContactConfig;
   theme: ThemeConfig;
+  motionConfig?: MotionStudioConfig;
   _publishedAt?: number;
 }
 

@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  ArrowUpDown,
   ArrowUpRight,
   Camera,
   ChevronLeft,
@@ -15,12 +16,13 @@ import {
   Play,
   Search,
   SlidersHorizontal,
+  Tag,
   X,
 } from 'lucide-react';
 import type { PortfolioCategory, WorkItem } from '@/types/site';
 import { resolveAssetUrl } from '@/lib/studio-db';
 import { getImmediateThumb, getProjectSlides } from '@/lib/media';
-import { CINEMA_EASE, Reveal } from './MotionPrimitives';
+import { CINEMA_EASE, Reveal, VelocityMarquee } from './MotionPrimitives';
 import { SmartMediaThumb } from './SmartMediaThumb';
 
 type GalleryLayoutMode = 'bento' | 'filmstrip' | 'index';
@@ -256,6 +258,8 @@ export const PortfolioGridSection: React.FC<PortfolioGridSectionProps> = ({
   onOpenProject,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<'curated' | 'frames' | 'alpha'>('curated');
   const [layoutMode, setLayoutMode] = useState<GalleryLayoutMode>('bento');
   const [hoveredIndexRow, setHoveredIndexRow] = useState<number | null>(null);
   const [hoverXY, setHoverXY] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -282,10 +286,20 @@ export const PortfolioGridSection: React.FC<PortfolioGridSectionProps> = ({
     };
   }, [publishedItems]);
 
+  const availableTags = useMemo(() => {
+    const tags = new Set<string>();
+    for (const { item } of publishedItems) {
+      if (activeCategory !== 'all' && item.category !== activeCategory) continue;
+      if (item.tag?.trim()) tags.add(item.tag.trim());
+    }
+    return Array.from(tags);
+  }, [publishedItems, activeCategory]);
+
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return publishedItems.filter(({ item }) => {
+    const base = publishedItems.filter(({ item }) => {
       if (activeCategory !== 'all' && item.category !== activeCategory) return false;
+      if (activeTag && item.tag.trim() !== activeTag) return false;
       if (!q) return true;
       const hay = [
         item.title,
@@ -299,7 +313,17 @@ export const PortfolioGridSection: React.FC<PortfolioGridSectionProps> = ({
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [publishedItems, activeCategory, searchQuery]);
+
+    if (sortBy === 'frames') {
+      return [...base].sort(
+        (a, b) => getProjectSlides(b.item).length - getProjectSlides(a.item).length,
+      );
+    }
+    if (sortBy === 'alpha') {
+      return [...base].sort((a, b) => a.item.title.localeCompare(b.item.title));
+    }
+    return base;
+  }, [publishedItems, activeCategory, activeTag, searchQuery, sortBy]);
 
   // Flatten frames for the 35mm Sprocketed Filmstrip Reel view
   const filmstripFrames = useMemo(() => {
@@ -401,40 +425,8 @@ export const PortfolioGridSection: React.FC<PortfolioGridSectionProps> = ({
 
   return (
     <>
-      {/* Kinetic Editorial Marquee */}
-      <div
-        aria-hidden="true"
-        className="marquee-wrap relative overflow-hidden border-b border-[var(--line)] bg-[var(--bg-charcoal)] py-4 select-none"
-      >
-        <div
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20"
-          style={{ background: 'linear-gradient(90deg, var(--bg-charcoal), transparent)' }}
-        />
-        <div
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20"
-          style={{ background: 'linear-gradient(270deg, var(--bg-charcoal), transparent)' }}
-        />
-        <div className="marquee-track">
-          {[0, 1].map((dup) => (
-            <React.Fragment key={dup}>
-              {marqueeItems.map((label, idx) => (
-                <span
-                  key={`${dup}-${label}-${idx}`}
-                  className={clsx(
-                    'inline-flex items-center gap-8 whitespace-nowrap',
-                    idx % 2 === 1
-                      ? 'font-serif-editorial text-xl font-medium text-[var(--text)] sm:text-2xl'
-                      : 'font-display text-sm font-semibold tracking-[0.15em] text-[var(--neutral)] uppercase sm:text-base',
-                  )}
-                >
-                  <span>{label}</span>
-                  <span className="text-sm text-[var(--accent)] not-italic">✦</span>
-                </span>
-              ))}
-            </React.Fragment>
-          ))}
-        </div>
-      </div>
+      {/* Scroll-Velocity Kinetic Editorial Marquee */}
+      <VelocityMarquee items={marqueeItems} />
 
       {/* Selected Work Section */}
       <section id="work" className="relative px-[var(--pad)] py-20 sm:py-28">
@@ -551,7 +543,7 @@ export const PortfolioGridSection: React.FC<PortfolioGridSectionProps> = ({
           </div>
 
           {/* Category Description Bar */}
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-4">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-4">
             <p className="m-0 max-w-[70ch] text-sm text-[var(--muted)]">
               {CATEGORY_NOTES[activeCategory]}
             </p>
@@ -564,6 +556,70 @@ export const PortfolioGridSection: React.FC<PortfolioGridSectionProps> = ({
             </span>
           </div>
 
+          {/* Tag Filter Chips & Sort Controls */}
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-mono-tech mr-1 inline-flex items-center gap-1 text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+                <Tag className="h-3 w-3 text-[var(--accent)]" />
+                <span>Tags:</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveTag(null)}
+                className={clsx(
+                  'font-mono-tech rounded-full border px-3 py-1 text-[10.5px] tracking-[0.06em] uppercase transition-all',
+                  activeTag === null
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
+                    : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--text)]',
+                )}
+              >
+                All Tags
+              </button>
+              {availableTags.map((tagLabel) => {
+                const selected = activeTag === tagLabel;
+                return (
+                  <button
+                    key={tagLabel}
+                    type="button"
+                    onClick={() => setActiveTag(selected ? null : tagLabel)}
+                    className={clsx(
+                      'font-mono-tech rounded-full border px-3 py-1 text-[10.5px] tracking-[0.06em] uppercase transition-all',
+                      selected
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
+                        : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--text)]',
+                    )}
+                  >
+                    {tagLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1">
+              <ArrowUpDown className="h-3 w-3 text-[var(--accent)]" />
+              <label htmlFor="portfolio-sort" className="font-mono-tech text-[10px] tracking-[0.12em] text-[var(--muted)] uppercase">
+                Sort:
+              </label>
+              <select
+                id="portfolio-sort"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as 'curated' | 'frames' | 'alpha')}
+                aria-label="Sort portfolio projects"
+                className="font-mono-tech cursor-pointer bg-transparent text-[11px] font-medium text-[var(--text)] focus:outline-none"
+              >
+                <option value="curated" className="bg-[#121216] text-[#f5f4f0]">
+                  Curated Order
+                </option>
+                <option value="frames" className="bg-[#121216] text-[#f5f4f0]">
+                  Most Frames
+                </option>
+                <option value="alpha" className="bg-[#121216] text-[#f5f4f0]">
+                  Title A–Z
+                </option>
+              </select>
+            </div>
+          </div>
+
           {filteredItems.length === 0 ? (
             <div className="rounded-[22px] border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-6 py-16 text-center">
               <p className="font-display m-0 text-lg font-bold text-[var(--text)]">
@@ -573,6 +629,7 @@ export const PortfolioGridSection: React.FC<PortfolioGridSectionProps> = ({
                 type="button"
                 onClick={() => {
                   setSearchQuery('');
+                  setActiveTag(null);
                   onChangeCategory('all');
                 }}
                 className="mt-4 rounded-full border border-[var(--line-strong)] px-5 py-2 text-xs font-semibold tracking-wider uppercase hover:border-[var(--accent)] hover:text-[var(--accent)]"

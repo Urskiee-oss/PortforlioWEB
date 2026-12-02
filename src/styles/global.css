@@ -9,8 +9,9 @@
   --muted: #8c8a84;
 
   --accent: #e8c07d;
-  --accent-soft: rgba(232, 192, 125, 0.14);
-  --accent-line: rgba(232, 192, 125, 0.42);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 42%, transparent);
+  --grain-opacity: 0.028;
   --live: #4ade80;
 
   --surface: color-mix(in srgb, var(--bg-charcoal) 88%, var(--text) 4%);
@@ -88,12 +89,13 @@ body {
   inset: 0;
   z-index: 150;
   pointer-events: none;
-  opacity: 0.028;
+  opacity: var(--grain-opacity, 0.028);
+  transition: opacity 0.3s ease;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
 }
 :root[data-color-scheme="light"] .film-grain {
-  opacity: 0.018;
+  opacity: calc(var(--grain-opacity, 0.028) * 0.65);
 }
 
 .font-display {
