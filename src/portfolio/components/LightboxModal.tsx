@@ -211,7 +211,7 @@ const StageSlideRenderer: React.FC<{
     };
   }, [slide]);
 
-  const maxH = cinemaExpanded ? '80vh' : '68vh';
+  const maxH = cinemaExpanded ? '84vh' : '74vh';
   const resolved = resolveAssetUrl(slide.src);
 
   if (slide.type === 'video') {
@@ -219,11 +219,10 @@ const StageSlideRenderer: React.FC<{
     if (embed) {
       return (
         <div
-          className="overflow-hidden rounded-2xl bg-black shadow-2xl"
+          className="w-full overflow-hidden rounded-2xl border border-white/12 bg-black shadow-2xl"
           style={{
-            width: `min(100%, calc(${maxH} * ${embedRatio.toFixed(5)}))`,
+            maxWidth: `calc(${maxH} * ${embedRatio.toFixed(5)})`,
             aspectRatio: `${embedRatio}`,
-            maxHeight: maxH,
           }}
         >
           <iframe
@@ -247,7 +246,7 @@ const StageSlideRenderer: React.FC<{
           autoPlay
           playsInline
           style={{ maxHeight: maxH }}
-          className="max-w-full rounded-2xl border border-white/12 bg-black shadow-2xl"
+          className="w-full max-w-full rounded-2xl border border-white/12 bg-black shadow-2xl"
         >
           <source src={resolved} type="video/mp4" />
           <source src={resolved} type="video/quicktime" />
@@ -263,7 +262,7 @@ const StageSlideRenderer: React.FC<{
         autoPlay
         playsInline
         style={{ maxHeight: maxH }}
-        className="max-w-full rounded-2xl border border-white/12 bg-black shadow-2xl"
+        className="w-full max-w-full rounded-2xl border border-white/12 bg-black shadow-2xl"
       />
     );
   }
@@ -772,7 +771,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
               />
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-3.5">
+            <div className="flex w-full flex-col items-center gap-3.5">
               <div
                 onTouchStart={(e) => {
                   touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -784,7 +783,10 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                   if (Math.abs(dx) > 40) stepSlide(dx < 0 ? 1 : -1);
                   touchStartX.current = null;
                 }}
-                className="relative flex w-full items-center justify-center sm:px-13"
+                className={clsx(
+                  'relative flex w-full items-center justify-center',
+                  slides.length > 1 && 'sm:px-13',
+                )}
               >
                 {slides.length > 1 && (
                   <button
@@ -798,7 +800,12 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                 )}
 
                 {currentSlide && (
-                  <div className="relative flex items-center justify-center">
+                  <div
+                    className={clsx(
+                      'relative flex items-center justify-center',
+                      currentSlide.type === 'video' && 'w-full',
+                    )}
+                  >
                     <StageSlideRenderer
                       slide={currentSlide}
                       title={item.title}
@@ -928,11 +935,12 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                 <span className="inline-flex items-center gap-1 text-[#d4d1ca]">
                   <Keyboard className="h-3 w-3 text-[#e8c07d]" /> Keys:
                 </span>
-                <span>←/→ Frame</span>
+                {slides.length > 1 && <span>←/→ Frame</span>}
                 <span>[/] Project</span>
-                <span>G Sheet</span>
-                <span>Z Loupe</span>
+                {slides.length > 1 && <span>G Sheet</span>}
+                {currentSlide?.type === 'image' && <span>Z Loupe</span>}
                 <span>F Theater</span>
+                <span>Esc Close</span>
               </div>
             </div>
 

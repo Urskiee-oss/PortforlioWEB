@@ -8,6 +8,7 @@ export const CinemaCursor: React.FC = () => {
   const [cursorLabel, setCursorLabel] = useState<string>('');
   const [isPressed, setIsPressed] = useState(false);
   const [isInteractive, setIsInteractive] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -30,6 +31,11 @@ export const CinemaCursor: React.FC = () => {
       }
 
       const el = e.target as HTMLElement | null;
+      if (el?.closest?.('iframe, video')) {
+        setIsHidden(true);
+        return;
+      }
+      setIsHidden(false);
       const innerButton = el?.closest?.('button, a');
       const cursorHost = el?.closest?.('[data-cursor]') as HTMLElement | null;
       if (innerButton && innerButton !== cursorHost) {
@@ -49,6 +55,10 @@ export const CinemaCursor: React.FC = () => {
 
     const onDown = () => setIsPressed(true);
     const onUp = () => setIsPressed(false);
+    const onDocLeave = () => setIsHidden(true);
+    const onWindowBlur = () => {
+      if (document.activeElement?.tagName === 'IFRAME') setIsHidden(true);
+    };
 
     const tick = () => {
       curX += (targetX - curX) * 0.18;
@@ -62,12 +72,16 @@ export const CinemaCursor: React.FC = () => {
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown, { passive: true });
     window.addEventListener('pointerup', onUp, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onDocLeave);
+    window.addEventListener('blur', onWindowBlur);
     rafId = requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
+      document.documentElement.removeEventListener('mouseleave', onDocLeave);
+      window.removeEventListener('blur', onWindowBlur);
       cancelAnimationFrame(rafId);
     };
   }, []);
@@ -80,13 +94,19 @@ export const CinemaCursor: React.FC = () => {
       <div
         ref={dotRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[220] -ml-1 -mt-1 h-2 w-2 rounded-full bg-[var(--accent)] mix-blend-difference transition-opacity duration-200"
+        className={clsx(
+          'pointer-events-none fixed top-0 left-0 z-[220] -ml-1 -mt-1 h-2 w-2 rounded-full bg-[var(--accent)] mix-blend-difference transition-opacity duration-200',
+          isHidden ? 'opacity-0' : 'opacity-100',
+        )}
       />
       {/* Trailing magnetic viewfinder ring / pill */}
       <div
         ref={ringRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[219]"
+        className={clsx(
+          'pointer-events-none fixed top-0 left-0 z-[219] transition-opacity duration-200',
+          isHidden ? 'opacity-0' : 'opacity-100',
+        )}
       >
         <div
           className={clsx(
