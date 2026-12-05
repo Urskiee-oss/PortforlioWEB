@@ -412,8 +412,8 @@
     }
   ],
   "about": {
-    "portrait": "assets/uploads/manila-streets-a2tk/03-dsc09991.webp",
-    "portraitCaption": "Frame from Manila Streets — Shot & Graded by Uriel (uri.visuals)",
+    "portrait": "assets/uploads/about/att-qpi9rlpxnf1yqkothpykkuxqcadl54smqpai3y-wgl9ibj4.webp",
+    "portraitCaption": "",
     "headline": "Visual storytelling built on light, movement, and pacing.",
     "bio": [
       "I'm Uriel, the creator behind uri.visuals. My work sits at the intersection of still photography, cinematography, and post-production—allowing a project to keep a single cohesive visual voice from the first frame captured on location to the final cut and color grade.",
@@ -509,5 +509,5 @@
     "filmGrain": "subtle",
     "enableCustomCursor": true
   },
-  "_publishedAt": 1795518476071
+  "_publishedAt": 1796444313923
 }
