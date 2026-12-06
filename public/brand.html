@@ -85,6 +85,7 @@
     .sec-head span { font-size: 12px; color: var(--muted); }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 16px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       overflow: hidden; display: flex; flex-direction: column;
@@ -291,7 +292,15 @@
 
     <section>
       <div class="sec-head">
-        <h2 class="mono">03 · Real-World Context Previews (Live Font Sync)</h2>
+        <h2 class="mono">03 · Brand Marks (Pure Symbols — No Letters)</h2>
+        <span>Abstract &amp; pictorial emblems · 100% vector</span>
+      </div>
+      <div id="symbols-grid" class="grid-4"></div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2 class="mono">04 · Real-World Context Previews (Live Font Sync)</h2>
       </div>
       <div class="grid-2">
         <div class="ctx-card">
@@ -345,6 +354,8 @@
   <script src="/assets/brand/styles-data.js"></script>
   <script>
     const STYLES = window.URI_BRAND_STYLES;
+    const SYMBOLS = window.URI_BRAND_SYMBOLS || [];
+    const SYMBOL_MAP = Object.fromEntries(SYMBOLS.map(s => [s.id, s]));
     const THEMES = {
       'obsidian-gold':   { bg: '#0a0a0b', fg: '#f5f4f0', muted: '#d4d1ca', accent: '#e8c07d', visEditorial: '#f5f4f0' },
       'gold-italic':     { bg: '#0a0a0b', fg: '#f5f4f0', muted: '#d4d1ca', accent: '#e8c07d', visEditorial: '#e8c07d' },
@@ -364,6 +375,7 @@
     }
 
     function getViewBox(kind, fontKey = currentFont) {
+      if (SYMBOL_MAP[kind]) return SYMBOL_MAP[kind].vb;
       if (kind === 'lockup') return [0, 0, 640, 420];
       return STYLES[fontKey][kind].vb;
     }
@@ -377,6 +389,19 @@
 
     function makeSVG(kind, themeKey, fontKey = currentFont, withSolidBg = false) {
       const t = THEMES[themeKey];
+      const sym = SYMBOL_MAP[kind];
+      if (sym) {
+        const vb = sym.vb;
+        const bgEl = withSolidBg ? `<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="${t.bg}"/>` : '';
+        const fgEls = sym.fgPaths.map(d => `<path d="${d}" fill="${t.fg}" fill-rule="evenodd"/>`).join('');
+        const accEls = sym.accentShapes.map(sh => {
+          if (sh.type === 'circle') return `<circle cx="${sh.cx}" cy="${sh.cy}" r="${sh.r}" fill="${t.accent}"/>`;
+          if (sh.type === 'rect') return `<rect x="${sh.x}" y="${sh.y}" width="${sh.w}" height="${sh.h}" fill="${t.accent}"/>`;
+          return `<path d="${sh.d}" fill="${t.accent}"/>`;
+        }).join('');
+        const lbl = sym.title.replace(/&/g, '&amp;');
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}" fill="none" role="img" aria-label="${lbl}">${bgEl}${fgEls}${accEls}</svg>`;
+      }
       const st = STYLES[fontKey];
 
       if (kind === 'lockup') {
@@ -437,7 +462,8 @@
         canvas.toBlob(pngBlob => {
           if (!pngBlob) { showToast('PNG export failed'); return; }
           const suffix = withSolid ? 'solid' : 'transparent';
-          const fname = `uri-visuals-${kind}-${currentFont}-${currentTheme}-${suffix}-${targetWidth}w.png`;
+          const tag = SYMBOL_MAP[kind] ? kind : `${kind}-${currentFont}`;
+          const fname = `uri-visuals-${tag}-${currentTheme}-${suffix}-${targetWidth}w.png`;
           downloadBlob(pngBlob, fname);
           showToast(`Downloaded ${fname} (${targetWidth}×${targetHeight}px)`);
         }, 'image/png');
@@ -466,7 +492,31 @@
 
     function render() {
       const t = THEMES[currentTheme];
-      document.querySelectorAll('.theme-btn').forEach(btn => {
+      // Build Section 03 Symbol cards dynamically
+    const symGrid = document.getElementById('symbols-grid');
+    if (symGrid) {
+      symGrid.innerHTML = SYMBOLS.map(sym => `
+        <article class="card">
+          <div id="stage-${sym.id}" class="stage stage-sq"></div>
+          <div class="card-body">
+            <div>
+              <h3 class="card-title">${sym.title}</h3>
+              <p class="card-desc">${sym.desc}</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="actions">
+                <button data-copy="${sym.id}" class="btn-sm copy-btn">Copy SVG</button>
+                <button data-dl-svg="${sym.id}" class="btn-sm dl-svg-btn">.svg</button>
+                <button data-dl-png="${sym.id}" class="btn-sm dl-png-btn">.png</button>
+              </div>
+              <span data-dim="${sym.id}" class="dim-readout mono"></span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.theme === currentTheme);
       });
       document.querySelectorAll('.font-btn').forEach(btn => {
@@ -486,6 +536,11 @@
       document.getElementById('stage-lm-geometric').innerHTML = `<div style="width:152px;height:152px;">${makeSVG('lm-geometric', currentTheme, currentFont)}</div>`;
       document.getElementById('stage-lockup').innerHTML = `<div style="width:100%;max-width:225px;">${makeSVG('lockup', currentTheme, currentFont)}</div>`;
 
+      SYMBOLS.forEach(sym => {
+        const stEl = document.getElementById(`stage-${sym.id}`);
+        if (stEl) stEl.innerHTML = `<div style="width:142px;height:142px;">${makeSVG(sym.id, currentTheme, currentFont)}</div>`;
+      });
+
       document.getElementById('ctx-nav-logo').innerHTML = makeSVG('wm-editorial', 'obsidian-gold', currentFont);
       document.getElementById('ctx-nav-logo-alt').innerHTML = makeSVG('wm-studio', 'obsidian-gold', currentFont);
       document.getElementById('fav-ed-64').innerHTML = `<div style="width:44px;height:44px;">${makeSVG('lm-editorial', 'obsidian-gold', currentFont)}</div>`;
@@ -502,6 +557,30 @@
       window._toastTimer = setTimeout(() => {
         toast.textContent = 'Choose any font style & width to export .SVG or .PNG';
       }, 3200);
+    }
+
+    // Build Section 03 Symbol cards dynamically
+    const symGrid = document.getElementById('symbols-grid');
+    if (symGrid) {
+      symGrid.innerHTML = SYMBOLS.map(sym => `
+        <article class="card">
+          <div id="stage-${sym.id}" class="stage stage-sq"></div>
+          <div class="card-body">
+            <div>
+              <h3 class="card-title">${sym.title}</h3>
+              <p class="card-desc">${sym.desc}</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="actions">
+                <button data-copy="${sym.id}" class="btn-sm copy-btn">Copy SVG</button>
+                <button data-dl-svg="${sym.id}" class="btn-sm dl-svg-btn">.svg</button>
+                <button data-dl-png="${sym.id}" class="btn-sm dl-png-btn">.png</button>
+              </div>
+              <span data-dim="${sym.id}" class="dim-readout mono"></span>
+            </div>
+          </div>
+        </article>
+      `).join('');
     }
 
     document.querySelectorAll('.theme-btn').forEach(btn => {
@@ -544,7 +623,8 @@
     document.querySelectorAll('.dl-svg-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const kind = btn.dataset.dlSvg;
-        const fname = `uri-visuals-${kind}-${currentFont}-${currentTheme}.svg`;
+        const tag = SYMBOL_MAP[kind] ? kind : `${kind}-${currentFont}`;
+        const fname = `uri-visuals-${tag}-${currentTheme}.svg`;
         downloadBlob(new Blob([makeSVG(kind, currentTheme, currentFont)], { type: 'image/svg+xml' }), fname);
         showToast(`Downloaded ${fname}`);
       });
