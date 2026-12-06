@@ -57,7 +57,7 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
   const popoverRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const sections = ['work', 'manifesto', 'gear', 'about', 'services', 'contact'];
+    const sections = ['work', 'manifesto', 'gear', 'experience', 'about', 'services', 'contact'];
     const handleScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 40);
@@ -166,6 +166,17 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
               )}
             >
               Kit &amp; Rig
+            </a>
+            <a
+              href="#experience"
+              className={clsx(
+                'rounded-full px-3.5 py-1.5 transition-colors',
+                activeSection === 'experience'
+                  ? 'bg-[var(--text)]/10 text-[var(--text)]'
+                  : 'text-[var(--neutral)] hover:bg-[var(--text)]/6 hover:text-[var(--text)]',
+              )}
+            >
+              Experience
             </a>
             {hasEditingWork && (
               <a
@@ -395,6 +406,13 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
             className="font-display text-2xl font-bold"
           >
             Kit &amp; Workflow
+          </a>
+          <a
+            href="#experience"
+            onClick={() => setMobileOpen(false)}
+            className="font-display text-2xl font-bold text-[var(--accent)]"
+          >
+            Experience &amp; Credentials
           </a>
           <a
             href="#about"

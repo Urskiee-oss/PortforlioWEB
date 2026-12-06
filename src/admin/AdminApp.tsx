@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import {
   ArrowDown,
   ArrowUp,
+  Award,
   CheckCircle2,
   CloudUpload,
   Copy,
@@ -59,6 +60,7 @@ import {
   type PublishProgressItem,
 } from '@/lib/github-publish';
 import { SmartMediaThumb } from '@/portfolio/components/SmartMediaThumb';
+import { getResolvedCredentials, getResolvedExperience } from '@/lib/experience-defaults';
 import { clearAdminSession, getActiveAdminSession } from '@/lib/admin-auth';
 import { AdminLoginScreen } from './AdminLoginScreen';
 import { ProjectEditorModal } from './ProjectEditorModal';
@@ -69,6 +71,7 @@ type AdminTab =
   | 'media'
   | 'hero'
   | 'about'
+  | 'experience'
   | 'services'
   | 'contact'
   | 'appearance'
@@ -484,6 +487,12 @@ export const AdminApp: React.FC = () => {
     },
     { id: 'hero', label: 'Hero & Showreel', icon: <Sparkles className="h-4 w-4" /> },
     { id: 'about', label: 'About & Toolkit', icon: <User className="h-4 w-4" /> },
+    {
+      id: 'experience',
+      label: 'Experience & Creds',
+      icon: <Award className="h-4 w-4" />,
+      badge: getResolvedExperience(site).length + getResolvedCredentials(site).length,
+    },
     {
       id: 'services',
       label: 'Services',
@@ -1572,6 +1581,386 @@ export const AdminApp: React.FC = () => {
             </div>
           )}
 
+          {/* ============ EXPERIENCE & CREDENTIALS ============ */}
+          {activeTab === 'experience' && (
+            <div className="mx-auto max-w-4xl space-y-8">
+              <div>
+                <h1 className="font-display m-0 text-2xl font-bold">
+                  Experience &amp; Verified Credentials
+                </h1>
+                <p className="m-0 mt-1 text-xs text-[#8c8a84]">
+                  Manage your production timeline, creative roles, and technical credentials shown on
+                  the public portfolio and printable Studio Dossier.
+                </p>
+              </div>
+
+              {/* Part 1: Experience Timeline */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="font-display m-0 text-lg font-bold text-white">
+                    Production &amp; Creative Timeline
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      commitChange(
+                        (p) => ({
+                          ...p,
+                          experience: [
+                            {
+                              id: `exp-${Date.now().toString(36)}`,
+                              period: '2026 — Present',
+                              role: 'New Creative Role',
+                              organization: 'Production / Client / Studio',
+                              location: 'Philippines',
+                              type: 'Production',
+                              current: true,
+                              summary: 'Describe your role, creative scope, and impact.',
+                              highlights: ['Key production milestone or deliverable'],
+                            },
+                            ...getResolvedExperience(p),
+                          ],
+                        }),
+                        'Added experience entry',
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#e8c07d] px-4 py-1.5 text-xs font-bold text-[#0a0a0b] uppercase hover:opacity-90"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add Role</span>
+                  </button>
+                </div>
+
+                {getResolvedExperience(site).map((exp, idx) => (
+                  <div
+                    key={exp.id || idx}
+                    className="space-y-3 rounded-2xl border border-white/10 bg-[#131318] p-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono-tech text-[10.5px] text-[#e8c07d] uppercase">
+                        Role #{idx + 1}
+                      </span>
+                      <div className="flex items-center gap-3">
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[#d4d1ca]">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(exp.current)}
+                            onChange={(e) =>
+                              commitChange((p) => {
+                                const list = [...getResolvedExperience(p)];
+                                list[idx] = { ...list[idx], current: e.target.checked };
+                                return { ...p, experience: list };
+                              })
+                            }
+                            className="accent-[#e8c07d]"
+                          />
+                          <span>Active / Current</span>
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            commitChange(
+                              (p) => ({
+                                ...p,
+                                experience: getResolvedExperience(p).filter((_, i) => i !== idx),
+                              }),
+                              `Removed role "${exp.role}"`,
+                            )
+                          }
+                          className="rounded-lg p-1.5 text-red-400 hover:bg-red-500/15"
+                          title="Delete role"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <input
+                        type="text"
+                        value={exp.role}
+                        onChange={(e) =>
+                          commitChange((p) => {
+                            const list = [...getResolvedExperience(p)];
+                            list[idx] = { ...list[idx], role: e.target.value };
+                            return { ...p, experience: list };
+                          })
+                        }
+                        placeholder="Role Title (e.g. Lead Photographer & Editor)"
+                        className="rounded-xl border border-white/14 bg-[#0a0a0d] px-3.5 py-2 text-sm font-bold text-white"
+                      />
+                      <input
+                        type="text"
+                        value={exp.organization}
+                        onChange={(e) =>
+                          commitChange((p) => {
+                            const list = [...getResolvedExperience(p)];
+                            list[idx] = { ...list[idx], organization: e.target.value };
+                            return { ...p, experience: list };
+                          })
+                        }
+                        placeholder="Studio / Organization / Production"
+                        className="rounded-xl border border-white/14 bg-[#0a0a0d] px-3.5 py-2 text-xs text-white"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <input
+                        type="text"
+                        value={exp.period}
+                        onChange={(e) =>
+                          commitChange((p) => {
+                            const list = [...getResolvedExperience(p)];
+                            list[idx] = { ...list[idx], period: e.target.value };
+                            return { ...p, experience: list };
+                          })
+                        }
+                        placeholder="Period (e.g. 2024 — Present)"
+                        className="rounded-xl border border-white/14 bg-[#0a0a0d] px-3.5 py-2 text-xs text-white"
+                      />
+                      <input
+                        type="text"
+                        value={exp.location || ''}
+                        onChange={(e) =>
+                          commitChange((p) => {
+                            const list = [...getResolvedExperience(p)];
+                            list[idx] = { ...list[idx], location: e.target.value };
+                            return { ...p, experience: list };
+                          })
+                        }
+                        placeholder="Location (e.g. Metro Manila)"
+                        className="rounded-xl border border-white/14 bg-[#0a0a0d] px-3.5 py-2 text-xs text-white"
+                      />
+                      <input
+                        type="text"
+                        value={exp.type || ''}
+                        onChange={(e) =>
+                          commitChange((p) => {
+                            const list = [...getResolvedExperience(p)];
+                            list[idx] = { ...list[idx], type: e.target.value };
+                            return { ...p, experience: list };
+                          })
+                        }
+                        placeholder="Tag (e.g. Live Event Stills)"
+                        className="rounded-xl border border-white/14 bg-[#0a0a0d] px-3.5 py-2 text-xs text-white"
+                      />
+                    </div>
+
+                    <textarea
+                      rows={2}
+                      value={exp.summary}
+                      onChange={(e) =>
+                        commitChange((p) => {
+                          const list = [...getResolvedExperience(p)];
+                          list[idx] = { ...list[idx], summary: e.target.value };
+                          return { ...p, experience: list };
+                        })
+                      }
+                      placeholder="Role summary"
+                      className="w-full rounded-xl border border-white/14 bg-[#0a0a0d] px-3.5 py-2 text-xs text-white"
+                    />
+
+                    <label className="grid gap-1">
+                      <span className="font-mono-tech text-[10px] text-[#8c8a84] uppercase">
+                        Key Highlights (one per line)
+                      </span>
+                      <textarea
+                        rows={3}
+                        value={(exp.highlights || []).join('\n')}
+                        onChange={(e) =>
+                          commitChange((p) => {
+                            const list = [...getResolvedExperience(p)];
+                            list[idx] = {
+                              ...list[idx],
+                              highlights: e.target.value
+                                .split('\n')
+                                .map((s) => s.trim())
+                                .filter(Boolean),
+                            };
+                            return { ...p, experience: list };
+                          })
+                        }
+                        className="w-full rounded-xl border border-white/14 bg-[#0a0a0d] px-3.5 py-2 text-xs text-white"
+                      />
+                    </label>
+                  </div>
+                ))}
+              </div>
+
+              {/* Part 2: Verified Credentials */}
+              <div className="space-y-4 border-t border-white/10 pt-6">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="font-display m-0 text-lg font-bold text-white">
+                    Verified Credentials &amp; Proficiency
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      commitChange(
+                        (p) => ({
+                          ...p,
+                          credentials: [
+                            {
+                              id: `cred-${Date.now().toString(36)}`,
+                              title: 'New Credential or Certification',
+                              issuer: 'Issuing Organization / Pipeline',
+                              year: '2026',
+                              category: 'Photography',
+                              badge: 'Verified',
+                              proficiency: 92,
+                              detail: 'Key tools, methodology, or certification scope.',
+                            },
+                            ...getResolvedCredentials(p),
+                          ],
+                        }),
+                        'Added credential entry',
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#e8c07d]/50 bg-[#e8c07d]/15 px-4 py-1.5 text-xs font-bold text-[#e8c07d] uppercase hover:bg-[#e8c07d] hover:text-[#0a0a0b]"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add Credential</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {getResolvedCredentials(site).map((cred, idx) => (
+                    <div
+                      key={cred.id || idx}
+                      className="space-y-2.5 rounded-2xl border border-white/10 bg-[#131318] p-4"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono-tech text-[10px] text-[#e8c07d] uppercase">
+                          Credential #{idx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            commitChange(
+                              (p) => ({
+                                ...p,
+                                credentials: getResolvedCredentials(p).filter((_, i) => i !== idx),
+                              }),
+                              `Removed credential "${cred.title}"`,
+                            )
+                          }
+                          className="rounded-lg p-1 text-red-400 hover:bg-red-500/15"
+                          title="Delete credential"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      <input
+                        type="text"
+                        value={cred.title}
+                        onChange={(e) =>
+                          commitChange((p) => {
+                            const list = [...getResolvedCredentials(p)];
+                            list[idx] = { ...list[idx], title: e.target.value };
+                            return { ...p, credentials: list };
+                          })
+                        }
+                        placeholder="Credential / Skill Title"
+                        className="w-full rounded-xl border border-white/14 bg-[#0a0a0d] px-3 py-2 text-xs font-bold text-white"
+                      />
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          value={cred.issuer}
+                          onChange={(e) =>
+                            commitChange((p) => {
+                              const list = [...getResolvedCredentials(p)];
+                              list[idx] = { ...list[idx], issuer: e.target.value };
+                              return { ...p, credentials: list };
+                            })
+                          }
+                          placeholder="Issuer / Tool"
+                          className="rounded-xl border border-white/14 bg-[#0a0a0d] px-3 py-1.5 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          value={cred.category}
+                          onChange={(e) =>
+                            commitChange((p) => {
+                              const list = [...getResolvedCredentials(p)];
+                              list[idx] = { ...list[idx], category: e.target.value };
+                              return { ...p, credentials: list };
+                            })
+                          }
+                          placeholder="Category (e.g. Color & Post)"
+                          className="rounded-xl border border-white/14 bg-[#0a0a0d] px-3 py-1.5 text-xs text-white"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2">
+                        <input
+                          type="text"
+                          value={cred.year}
+                          onChange={(e) =>
+                            commitChange((p) => {
+                              const list = [...getResolvedCredentials(p)];
+                              list[idx] = { ...list[idx], year: e.target.value };
+                              return { ...p, credentials: list };
+                            })
+                          }
+                          placeholder="Year / Status"
+                          className="rounded-xl border border-white/14 bg-[#0a0a0d] px-3 py-1.5 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          value={cred.badge || ''}
+                          onChange={(e) =>
+                            commitChange((p) => {
+                              const list = [...getResolvedCredentials(p)];
+                              list[idx] = { ...list[idx], badge: e.target.value };
+                              return { ...p, credentials: list };
+                            })
+                          }
+                          placeholder="Badge (e.g. Verified)"
+                          className="rounded-xl border border-white/14 bg-[#0a0a0d] px-3 py-1.5 text-xs text-white"
+                        />
+                        <input
+                          type="number"
+                          min={0}
+                          max={100}
+                          value={cred.proficiency ?? 90}
+                          onChange={(e) =>
+                            commitChange((p) => {
+                              const list = [...getResolvedCredentials(p)];
+                              list[idx] = {
+                                ...list[idx],
+                                proficiency: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
+                              };
+                              return { ...p, credentials: list };
+                            })
+                          }
+                          title="Proficiency % (0–100)"
+                          className="rounded-xl border border-white/14 bg-[#0a0a0d] px-3 py-1.5 text-xs text-white"
+                        />
+                      </div>
+
+                      <textarea
+                        rows={2}
+                        value={cred.detail || ''}
+                        onChange={(e) =>
+                          commitChange((p) => {
+                            const list = [...getResolvedCredentials(p)];
+                            list[idx] = { ...list[idx], detail: e.target.value };
+                            return { ...p, credentials: list };
+                          })
+                        }
+                        placeholder="Details & methodology"
+                        className="w-full rounded-xl border border-white/14 bg-[#0a0a0d] px-3 py-1.5 text-xs text-white"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* ============ SERVICES ============ */}
           {activeTab === 'services' && (
             <div className="mx-auto max-w-4xl space-y-5">
@@ -1968,7 +2357,7 @@ export const AdminApp: React.FC = () => {
                       ],
                       [
                         'enableManifesto',
-                        'Scroll-Scrubbed Manifesto',
+                        'Editorial Manifesto Section',
                         site.motionConfig?.enableManifesto !== false,
                       ],
                       [
@@ -2011,7 +2400,7 @@ export const AdminApp: React.FC = () => {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <label className="grid gap-1.5 sm:col-span-2">
                     <span className="font-mono-tech text-[10px] text-[#a1a09a] uppercase">
-                      Scroll-Scrubbed Editorial Manifesto Quote
+                      Editorial Manifesto Quote
                     </span>
                     <textarea
                       rows={2}

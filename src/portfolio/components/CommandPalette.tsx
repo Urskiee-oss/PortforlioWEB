@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import {
   ArrowUpRight,
+  Award,
   Camera,
   Check,
   Copy,
@@ -110,6 +111,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         run: () => {
           onClose();
           document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
+        },
+      },
+      {
+        id: 'jump-experience',
+        group: 'Interactive Sections',
+        title: 'View Experience & Credentials',
+        subtitle: 'Production timeline, verified disciplines & technical proficiency',
+        icon: <Award className="h-4 w-4 text-[#e8c07d]" />,
+        run: () => {
+          onClose();
+          document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth' });
         },
       },
       {

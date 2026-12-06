@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import clsx from 'clsx';
-import { motion, useScroll, useTransform, type MotionValue } from 'motion/react';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { Reveal } from './MotionPrimitives';
 
 interface EditorialManifestoProps {
   quote?: string;
@@ -9,37 +10,15 @@ interface EditorialManifestoProps {
 const DEFAULT_QUOTE =
   'Every frame holds a pulse — honest light, intentional movement, and rhythmic pacing that turn fleeting moments into lasting cinema.';
 
-const ScrubWord: React.FC<{
-  word: string;
-  range: [number, number];
-  progress: MotionValue<number>;
-  isAccent: boolean;
-}> = ({ word, range, progress, isAccent }) => {
-  const opacity = useTransform(progress, range, [0.16, 1]);
-  const y = useTransform(progress, range, [8, 0]);
-
-  return (
-    <motion.span
-      style={{ opacity, y }}
-      className={clsx(
-        'mr-[0.28em] inline-block will-change-transform',
-        isAccent && 'font-serif-editorial text-[1.12em] font-medium text-[var(--accent)]',
-      )}
-    >
-      {word}
-    </motion.span>
-  );
-};
-
 export const EditorialManifesto: React.FC<EditorialManifestoProps> = ({ quote }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
-    offset: ['start 0.85', 'end 0.4'],
+    offset: ['start end', 'end start'],
   });
 
-  const floatUp = useTransform(scrollYProgress, [0, 1], [36, -36]);
-  const floatDown = useTransform(scrollYProgress, [0, 1], [-28, 28]);
+  const floatUp = useTransform(scrollYProgress, [0, 1], [28, -28]);
+  const floatDown = useTransform(scrollYProgress, [0, 1], [-22, 22]);
 
   const text = (quote && quote.trim()) || DEFAULT_QUOTE;
   const words = text.split(/\s+/).filter(Boolean);
@@ -81,7 +60,7 @@ export const EditorialManifesto: React.FC<EditorialManifestoProps> = ({ quote })
         RAW CAPTURE → DAVINCI WIDE GAMUT
       </motion.div>
 
-      <div className="mx-auto max-w-[1120px] text-center">
+      <Reveal className="mx-auto max-w-[1120px] text-center">
         <p className="font-mono-tech m-0 mb-6 inline-flex items-center gap-2 text-[11px] tracking-[0.22em] text-[var(--accent)] uppercase">
           <span>✦</span>
           <span>Director’s Visual Manifesto</span>
@@ -90,21 +69,21 @@ export const EditorialManifesto: React.FC<EditorialManifestoProps> = ({ quote })
 
         <h2 className="font-display m-0 text-[clamp(1.85rem,4vw,3.5rem)] leading-[1.18] font-bold tracking-[-0.03em] text-[var(--text)]">
           {words.map((word, i) => {
-            const start = i / words.length;
-            const end = Math.min(1, start + 1.5 / words.length);
-            const clean = word.toLowerCase();
+            const isAccent = accentKeywords.has(word.toLowerCase());
             return (
-              <ScrubWord
+              <span
                 key={`${word}-${i}`}
-                word={word}
-                range={[start, end]}
-                progress={scrollYProgress}
-                isAccent={accentKeywords.has(clean)}
-              />
+                className={clsx(
+                  'mr-[0.28em] inline-block',
+                  isAccent && 'font-serif-editorial text-[1.12em] font-medium text-[var(--accent)]',
+                )}
+              >
+                {word}
+              </span>
             );
           })}
         </h2>
-      </div>
+      </Reveal>
     </section>
   );
 };

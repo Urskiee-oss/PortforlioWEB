@@ -7,9 +7,10 @@ const CHAPTERS = [
   { id: 'work', code: '01', label: 'Work' },
   { id: 'manifesto', code: '✦', label: 'Vision' },
   { id: 'gear', code: '02', label: 'Kit' },
-  { id: 'about', code: '03', label: 'About' },
-  { id: 'services', code: '04', label: 'Services' },
-  { id: 'contact', code: '05', label: 'Book' },
+  { id: 'experience', code: '03', label: 'Creds' },
+  { id: 'about', code: '04', label: 'About' },
+  { id: 'services', code: '05', label: 'Services' },
+  { id: 'contact', code: '06', label: 'Book' },
 ];
 
 function formatSmpteTimecode(progress: number): string {
@@ -51,10 +52,10 @@ export const ScrollTelemetryRail: React.FC = () => {
   return (
     <aside
       aria-label="Scroll chapter navigation and cinema timecode"
-      className="fixed top-1/2 right-2.5 z-[65] hidden -translate-y-1/2 flex-col items-end gap-2 select-none xl:flex"
+      className="group/rail fixed top-1/2 right-2.5 z-[65] hidden -translate-y-1/2 flex-col items-end gap-2 select-none xl:flex"
     >
-      {/* Live 24fps SMPTE Timecode Readout */}
-      <div className="font-mono-tech flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--glass-strong)] px-2.5 py-1 text-[9px] tracking-[0.13em] text-[var(--accent)] shadow-lg backdrop-blur-md">
+      {/* Live 24fps SMPTE Timecode Readout (reveals cleanly on rail hover) */}
+      <div className="font-mono-tech pointer-events-none flex translate-x-1 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--glass-strong)] px-2.5 py-1 text-[9px] tracking-[0.13em] text-[var(--accent)] opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 group-hover/rail:translate-x-0 group-hover/rail:opacity-100">
         <span className="h-1.5 w-1.5 rounded-full bg-[#ef4444]" />
         <span>TC {formatSmpteTimecode(pct)}</span>
       </div>

@@ -19,6 +19,7 @@ import { EditorialManifesto } from './components/EditorialManifesto';
 import { ScrollTelemetryRail } from './components/ScrollTelemetryRail';
 import { CreatorDossierModal } from './components/CreatorDossierModal';
 import { GearAndProcessSection } from './components/GearAndProcessSection';
+import { ExperienceCredentialsSection } from './components/ExperienceCredentialsSection';
 import { AboutServicesContact } from './components/AboutServicesContact';
 import { MoodboardDrawer } from './components/MoodboardDrawer';
 import { LightboxModal, type LightboxViewMode } from './components/LightboxModal';
@@ -388,6 +389,11 @@ export const PortfolioApp: React.FC = () => {
         )}
 
         <GearAndProcessSection sampleImageSrc={site.hero?.bgImage} />
+
+        <ExperienceCredentialsSection
+          site={site}
+          onOpenDossier={() => setDossierOpen(true)}
+        />
 
         <AboutServicesContact
           site={site}

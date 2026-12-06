@@ -103,6 +103,29 @@ export interface MotionStudioConfig {
   enableCustomCursor?: boolean;
 }
 
+export interface ExperienceItem {
+  id: string;
+  period: string;
+  role: string;
+  organization: string;
+  location?: string;
+  type?: string;
+  summary: string;
+  highlights: string[];
+  current?: boolean;
+}
+
+export interface CredentialItem {
+  id: string;
+  title: string;
+  issuer: string;
+  year: string;
+  category: string;
+  badge?: string;
+  proficiency?: number;
+  detail?: string;
+}
+
 export interface SiteData {
   tabTitle: string;
   name: string;
@@ -113,6 +136,8 @@ export interface SiteData {
   hero: HeroConfig;
   work: WorkItem[];
   about: AboutConfig;
+  experience?: ExperienceItem[];
+  credentials?: CredentialItem[];
   services: ServiceItem[];
   contact: ContactConfig;
   theme: ThemeConfig;

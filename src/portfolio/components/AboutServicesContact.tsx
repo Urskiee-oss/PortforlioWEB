@@ -208,7 +208,7 @@ export const AboutServicesContact: React.FC<AboutServicesContactProps> = ({
           {/* Right Editorial Copy */}
           <div className="lg:col-span-7">
             <p className="font-mono-tech m-0 mb-3 inline-flex items-center gap-2.5 text-[11px] font-medium tracking-[0.2em] text-[var(--neutral)] uppercase">
-              <span className="text-[var(--accent)]">03</span>
+              <span className="text-[var(--accent)]">04</span>
               <span>About the Creator</span>
             </p>
             <h2 className="font-display m-0 mb-6 text-3xl leading-[1.06] font-extrabold tracking-[-0.035em] text-balance sm:text-5xl">
@@ -266,7 +266,7 @@ export const AboutServicesContact: React.FC<AboutServicesContactProps> = ({
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="font-mono-tech m-0 mb-3 inline-flex items-center gap-2.5 text-[11px] font-medium tracking-[0.2em] text-[var(--neutral)] uppercase">
-                <span className="text-[var(--accent)]">04</span>
+                <span className="text-[var(--accent)]">05</span>
                 <span>Services</span>
               </p>
               <h2 className="font-display m-0 text-4xl leading-[1.03] font-extrabold tracking-[-0.038em] sm:text-5xl">
@@ -350,7 +350,7 @@ export const AboutServicesContact: React.FC<AboutServicesContactProps> = ({
           {/* Left Contact Details */}
           <div className="lg:col-span-5">
             <p className="font-mono-tech m-0 mb-3 inline-flex items-center gap-2.5 text-[11px] font-medium tracking-[0.2em] text-[var(--neutral)] uppercase">
-              <span className="text-[var(--accent)]">05</span>
+              <span className="text-[var(--accent)]">06</span>
               <span>Commission &amp; Contact</span>
             </p>
             <h2 className="font-display m-0 mb-4 text-4xl leading-[1.03] font-extrabold tracking-[-0.038em] text-balance sm:text-5xl">

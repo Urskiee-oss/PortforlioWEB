@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import type { SiteData } from '@/types/site';
+import { getResolvedCredentials, getResolvedExperience } from '@/lib/experience-defaults';
 import { getProjectSlides } from '@/lib/media';
 import { CINEMA_EASE } from './MotionPrimitives';
 
@@ -170,6 +171,37 @@ export const CreatorDossierModal: React.FC<CreatorDossierModalProps> = ({
             <p className="m-0 text-sm leading-relaxed text-[#d4d1ca]">
               {(site.about?.bio || [])[0]}
             </p>
+          </div>
+
+          {/* Experience & Credentials */}
+          <div className="space-y-2.5">
+            <h3 className="font-mono-tech m-0 text-[10.5px] tracking-[0.18em] text-[var(--accent)] uppercase">
+              Experience &amp; Verified Credentials
+            </h3>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {getResolvedExperience(site).map((exp) => (
+                <div
+                  key={exp.id}
+                  className="rounded-xl border border-white/10 bg-[#0b0b0f] p-3.5"
+                >
+                  <span className="font-mono-tech text-[10px] text-[var(--accent)] uppercase">
+                    {exp.period}
+                  </span>
+                  <p className="font-display m-0 mt-0.5 text-xs font-bold text-white">{exp.role}</p>
+                  <p className="m-0 text-[11px] text-[#8c8a84]">{exp.organization}</p>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {getResolvedCredentials(site).map((cred) => (
+                <span
+                  key={cred.id}
+                  className="font-mono-tech rounded-full border border-white/10 bg-[#0b0b0f] px-3 py-1 text-[10px] text-[#d4d1ca]"
+                >
+                  {cred.title}
+                </span>
+              ))}
+            </div>
           </div>
 
           {/* Services & Deliverables */}
