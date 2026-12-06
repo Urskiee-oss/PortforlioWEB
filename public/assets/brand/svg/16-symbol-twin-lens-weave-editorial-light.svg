@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" fill="none" role="img" aria-label="Twin Lens Weave">
+  <path d="M 204.1 144.5 A 84.0 84.0 0 1 1 170.0 107.3 L 157.0 129.8 A 58.0 58.0 0 1 0 180.6 155.5 Z M 155.9 215.5 A 84.0 84.0 0 1 1 190.0 252.7 L 203.0 230.2 A 58.0 58.0 0 1 0 179.4 204.5 Z" fill="#0a0a0b" fill-rule="evenodd"/>
+  <circle cx="128" cy="180" r="16" fill="#b8893e"/>
+  <circle cx="232" cy="180" r="16" fill="#b8893e"/>
+</svg>
