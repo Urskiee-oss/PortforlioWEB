@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" fill="none" role="img" aria-label="U.V geometric lettermark">
-  <g id="uv-geometric" transform="translate(3.0, 0)">
-    <path data-role="fg" d="M 38 92 H 70 V 206 A 30 30 0 0 0 130 206 V 92 H 162 V 206 A 62 62 0 0 1 38 206 Z" fill="#f5f4f0"/>
-    <path data-role="fg" d="M 176 92 H 210 L 246 212 L 282 92 H 316 L 262 268 H 230 Z" fill="#f5f4f0"/>
-    <rect data-role="accent" x="169.00" y="242.00" width="26.00" height="26.00" fill="#e8c07d"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" fill="none" role="img" aria-label="U.V geometric italic-V lettermark">
+  <path d="M 33 92 H 65 V 206 A 30 30 0 0 0 125 206 V 92 H 157 V 206 A 62 62 0 0 1 33 206 Z" fill="#f5f4f0"/>
+  <rect x="154.0" y="244.0" width="24.0" height="24.0" fill="#e8c07d"/>
+  <path d="M 191.0 92 H 225.0 L 235.8 212 L 293.0 92 H 327.0 L 241.0 268 H 209.0 Z" fill="#f5f4f0"/>
 </svg>
