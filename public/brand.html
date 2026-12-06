@@ -61,6 +61,15 @@
     }
     .btn-sm:hover { background: var(--elevated); border-color: var(--accent); }
     .btn-sm.active { background: var(--accent); color: #0a0a0b; border-color: var(--accent); font-weight: 600; }
+    .size-input {
+      width: 76px; background: var(--card); color: var(--fg);
+      border: 1px solid var(--border-strong); border-radius: 8px;
+      padding: 5px 8px; font-size: 12px; text-align: right; font-variant-numeric: tabular-nums;
+    }
+    .size-input:focus { outline: none; border-color: var(--accent); }
+    .size-slider { width: 100px; accent-color: var(--accent); cursor: pointer; }
+    .dim-readout { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .actions-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     section { margin-top: 32px; }
     .sec-head {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
@@ -135,11 +144,22 @@
 
       <div class="subbar">
         <div class="pill-row">
-          <span class="mono" style="text-transform:uppercase;">PNG Export:</span>
-          <button data-png-bg="transparent" class="btn-sm png-bg-btn">Transparent BG</button>
-          <button data-png-bg="solid" class="btn-sm png-bg-btn">Solid BG</button>
+          <span class="mono" style="text-transform:uppercase;">PNG BG:</span>
+          <button data-png-bg="transparent" class="btn-sm png-bg-btn">Transparent</button>
+          <button data-png-bg="solid" class="btn-sm png-bg-btn">Solid</button>
         </div>
-        <span class="mono">2048px crisp .PNG · pure vector .SVG</span>
+        <div class="pill-row">
+          <span class="mono" style="text-transform:uppercase;">PNG Width:</span>
+          <button data-png-size="512" class="btn-sm mono png-size-btn">512</button>
+          <button data-png-size="1024" class="btn-sm mono png-size-btn">1024</button>
+          <button data-png-size="2048" class="btn-sm mono png-size-btn">2048</button>
+          <button data-png-size="4096" class="btn-sm mono png-size-btn">4096</button>
+          <input id="png-width-slider" class="size-slider" type="range" min="128" max="6144" step="64" value="2048" aria-label="Custom PNG width slider" />
+          <label class="pill-row mono" style="gap:5px;">
+            <input id="png-width-input" class="size-input mono" type="number" min="64" max="8192" step="1" value="2048" aria-label="Custom PNG width in pixels" />
+            <span>px</span>
+          </label>
+        </div>
       </div>
     </header>
 
@@ -156,10 +176,13 @@
               <h3 class="card-title">Primary Editorial Wordmark</h3>
               <p class="card-desc">Bold geometric <span class="mono">uri</span> + Tungsten Gold square <span class="mono">.</span> + italic editorial <span class="mono">visuals</span>.</p>
             </div>
-            <div class="actions">
-              <button data-copy="wm-editorial" class="btn-sm copy-btn">Copy SVG</button>
-              <button data-dl-svg="wm-editorial" class="btn-sm dl-svg-btn">Download .svg</button>
-              <button data-dl-png="wm-editorial" class="btn-sm dl-png-btn">Download .png</button>
+            <div class="actions-row">
+              <div class="actions">
+                <button data-copy="wm-editorial" class="btn-sm copy-btn">Copy SVG</button>
+                <button data-dl-svg="wm-editorial" class="btn-sm dl-svg-btn">Download .svg</button>
+                <button data-dl-png="wm-editorial" class="btn-sm dl-png-btn">Download .png</button>
+              </div>
+              <span data-dim="wm-editorial" class="dim-readout mono"></span>
             </div>
           </div>
         </article>
@@ -171,10 +194,13 @@
               <h3 class="card-title">Architectural Studio Wordmark</h3>
               <p class="card-desc">800 ExtraBold <span class="mono">uri</span> contrasted against 300 Light <span class="mono">visuals</span> for navbars &amp; subtle photo watermarks.</p>
             </div>
-            <div class="actions">
-              <button data-copy="wm-studio" class="btn-sm copy-btn">Copy SVG</button>
-              <button data-dl-svg="wm-studio" class="btn-sm dl-svg-btn">Download .svg</button>
-              <button data-dl-png="wm-studio" class="btn-sm dl-png-btn">Download .png</button>
+            <div class="actions-row">
+              <div class="actions">
+                <button data-copy="wm-studio" class="btn-sm copy-btn">Copy SVG</button>
+                <button data-dl-svg="wm-studio" class="btn-sm dl-svg-btn">Download .svg</button>
+                <button data-dl-png="wm-studio" class="btn-sm dl-png-btn">Download .png</button>
+              </div>
+              <span data-dim="wm-studio" class="dim-readout mono"></span>
             </div>
           </div>
         </article>
@@ -194,10 +220,13 @@
               <h3 class="card-title">Editorial Shared-Serif <span class="mono">U.V</span></h3>
               <p class="card-desc">High-contrast Didone <span class="mono">U</span> and <span class="mono">V</span> joined across one top serif bridge with the gold square dot in the optical pocket.</p>
             </div>
-            <div class="actions">
-              <button data-copy="lm-editorial" class="btn-sm copy-btn">Copy SVG</button>
-              <button data-dl-svg="lm-editorial" class="btn-sm dl-svg-btn">.svg</button>
-              <button data-dl-png="lm-editorial" class="btn-sm dl-png-btn">.png</button>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="actions">
+                <button data-copy="lm-editorial" class="btn-sm copy-btn">Copy SVG</button>
+                <button data-dl-svg="lm-editorial" class="btn-sm dl-svg-btn">.svg</button>
+                <button data-dl-png="lm-editorial" class="btn-sm dl-png-btn">.png</button>
+              </div>
+              <span data-dim="lm-editorial" class="dim-readout mono"></span>
             </div>
           </div>
         </article>
@@ -209,10 +238,13 @@
               <h3 class="card-title">Geometric Modular <span class="mono">U.V</span></h3>
               <p class="card-desc">Custom-drafted bold geometric <span class="mono">U.V</span> engineered to stay razor-sharp down to 16px favicon scale.</p>
             </div>
-            <div class="actions">
-              <button data-copy="lm-geometric" class="btn-sm copy-btn">Copy SVG</button>
-              <button data-dl-svg="lm-geometric" class="btn-sm dl-svg-btn">.svg</button>
-              <button data-dl-png="lm-geometric" class="btn-sm dl-png-btn">.png</button>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="actions">
+                <button data-copy="lm-geometric" class="btn-sm copy-btn">Copy SVG</button>
+                <button data-dl-svg="lm-geometric" class="btn-sm dl-svg-btn">.svg</button>
+                <button data-dl-png="lm-geometric" class="btn-sm dl-png-btn">.png</button>
+              </div>
+              <span data-dim="lm-geometric" class="dim-readout mono"></span>
             </div>
           </div>
         </article>
@@ -224,10 +256,13 @@
               <h3 class="card-title">Stacked Studio Lockup</h3>
               <p class="card-desc">Editorial <span class="mono">U.V</span> monogram over <span class="mono">uri.visuals</span> for splash screens, film credits &amp; studio dossiers.</p>
             </div>
-            <div class="actions">
-              <button data-copy="lockup" class="btn-sm copy-btn">Copy SVG</button>
-              <button data-dl-svg="lockup" class="btn-sm dl-svg-btn">.svg</button>
-              <button data-dl-png="lockup" class="btn-sm dl-png-btn">.png</button>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="actions">
+                <button data-copy="lockup" class="btn-sm copy-btn">Copy SVG</button>
+                <button data-dl-svg="lockup" class="btn-sm dl-svg-btn">.svg</button>
+                <button data-dl-png="lockup" class="btn-sm dl-png-btn">.png</button>
+              </div>
+              <span data-dim="lockup" class="dim-readout mono"></span>
             </div>
           </div>
         </article>
@@ -315,6 +350,20 @@
 
     let currentTheme = 'obsidian-gold';
     let pngBgMode = 'transparent';
+    let pngTargetWidth = 2048;
+
+    function clampWidth(val) {
+      const n = parseInt(val, 10);
+      if (Number.isNaN(n)) return 2048;
+      return Math.max(64, Math.min(8192, n));
+    }
+
+    function getExportDims(kind) {
+      const vb = VIEWBOXES[kind];
+      const w = clampWidth(pngTargetWidth);
+      const h = Math.max(1, Math.round(w * (vb.h / vb.w)));
+      return { w, h };
+    }
 
     function makeSVG(kind, themeKey, withSolidBg = false) {
       const t = THEMES[themeKey];
@@ -352,9 +401,7 @@
     }
 
     function downloadPNG(kind, themeKey) {
-      const vb = VIEWBOXES[kind];
-      const targetWidth = 2048;
-      const targetHeight = Math.round(targetWidth * (vb.h / vb.w));
+      const { w: targetWidth, h: targetHeight } = getExportDims(kind);
       const withSolid = pngBgMode === 'solid';
       const svgRaw = makeSVG(kind, themeKey, withSolid);
       const svgSized = svgRaw.replace('<svg ', `<svg width="${targetWidth}" height="${targetHeight}" `);
@@ -376,9 +423,9 @@
         canvas.toBlob(pngBlob => {
           if (!pngBlob) { showToast('PNG export failed'); return; }
           const suffix = withSolid ? 'solid' : 'transparent';
-          const fname = `uri-visuals-${kind}-${themeKey}-${suffix}.png`;
+          const fname = `uri-visuals-${kind}-${themeKey}-${suffix}-${targetWidth}w.png`;
           downloadBlob(pngBlob, fname);
-          showToast(`Downloaded ${fname} (${targetWidth}×${targetHeight})`);
+          showToast(`Downloaded ${fname} (${targetWidth}×${targetHeight}px)`);
         }, 'image/png');
       };
       img.onerror = () => {
@@ -386,6 +433,21 @@
         showToast('Could not render PNG');
       };
       img.src = url;
+    }
+
+    function updateSizeUI() {
+      const w = clampWidth(pngTargetWidth);
+      const slider = document.getElementById('png-width-slider');
+      const input = document.getElementById('png-width-input');
+      if (slider) slider.value = Math.min(6144, Math.max(128, w));
+      if (input && document.activeElement !== input) input.value = w;
+      document.querySelectorAll('.png-size-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.pngSize, 10) === w);
+      });
+      document.querySelectorAll('[data-dim]').forEach(el => {
+        const { w: dw, h: dh } = getExportDims(el.dataset.dim);
+        el.textContent = `PNG: ${dw} × ${dh} px`;
+      });
     }
 
     function render(themeKey) {
@@ -414,6 +476,7 @@
       document.getElementById('fav-geo-64').innerHTML = `<div style="width:44px;height:44px;">${makeSVG('lm-geometric', 'obsidian-gold')}</div>`;
       document.getElementById('fav-geo-32').innerHTML = `<div style="width:26px;height:26px;">${makeSVG('lm-geometric', 'obsidian-gold')}</div>`;
       document.getElementById('fav-geo-24').innerHTML = `<div style="width:18px;height:18px;">${makeSVG('lm-geometric', 'obsidian-gold')}</div>`;
+      updateSizeUI();
     }
 
     function showToast(msg) {
@@ -430,6 +493,27 @@
     });
     document.querySelectorAll('.png-bg-btn').forEach(btn => {
       btn.addEventListener('click', () => { pngBgMode = btn.dataset.pngBg; render(currentTheme); });
+    });
+    document.querySelectorAll('.png-size-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pngTargetWidth = clampWidth(btn.dataset.pngSize);
+        updateSizeUI();
+      });
+    });
+    document.getElementById('png-width-slider').addEventListener('input', e => {
+      pngTargetWidth = clampWidth(e.target.value);
+      document.getElementById('png-width-input').value = pngTargetWidth;
+      updateSizeUI();
+    });
+    document.getElementById('png-width-input').addEventListener('input', e => {
+      if (e.target.value === '') return;
+      pngTargetWidth = clampWidth(e.target.value);
+      updateSizeUI();
+    });
+    document.getElementById('png-width-input').addEventListener('blur', e => {
+      pngTargetWidth = clampWidth(e.target.value);
+      e.target.value = pngTargetWidth;
+      updateSizeUI();
     });
     document.querySelectorAll('.copy-btn').forEach(btn => {
       btn.addEventListener('click', async () => {
