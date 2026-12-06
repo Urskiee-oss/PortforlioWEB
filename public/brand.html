@@ -492,31 +492,7 @@
 
     function render() {
       const t = THEMES[currentTheme];
-      // Build Section 03 Symbol cards dynamically
-    const symGrid = document.getElementById('symbols-grid');
-    if (symGrid) {
-      symGrid.innerHTML = SYMBOLS.map(sym => `
-        <article class="card">
-          <div id="stage-${sym.id}" class="stage stage-sq"></div>
-          <div class="card-body">
-            <div>
-              <h3 class="card-title">${sym.title}</h3>
-              <p class="card-desc">${sym.desc}</p>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <div class="actions">
-                <button data-copy="${sym.id}" class="btn-sm copy-btn">Copy SVG</button>
-                <button data-dl-svg="${sym.id}" class="btn-sm dl-svg-btn">.svg</button>
-                <button data-dl-png="${sym.id}" class="btn-sm dl-png-btn">.png</button>
-              </div>
-              <span data-dim="${sym.id}" class="dim-readout mono"></span>
-            </div>
-          </div>
-        </article>
-      `).join('');
-    }
-
-    document.querySelectorAll('.theme-btn').forEach(btn => {
+      document.querySelectorAll('.theme-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.theme === currentTheme);
       });
       document.querySelectorAll('.font-btn').forEach(btn => {
@@ -610,27 +586,32 @@
       e.target.value = pngTargetWidth;
       updateSizeUI();
     });
-    document.querySelectorAll('.copy-btn').forEach(btn => {
-      btn.addEventListener('click', async () => {
+    document.addEventListener('click', async e => {
+      const copyBtn = e.target.closest('.copy-btn');
+      if (copyBtn) {
+        const kind = copyBtn.dataset.copy;
         try {
-          await navigator.clipboard.writeText(makeSVG(btn.dataset.copy, currentTheme, currentFont));
-          showToast(`Copied ${btn.dataset.copy} (${currentFont} · ${currentTheme}) SVG`);
+          await navigator.clipboard.writeText(makeSVG(kind, currentTheme, currentFont));
+          const tag = SYMBOL_MAP[kind] ? kind : `${kind} · ${currentFont}`;
+          showToast(`Copied ${tag} (${currentTheme}) SVG`);
         } catch {
           showToast('Clipboard unavailable — use .svg download');
         }
-      });
-    });
-    document.querySelectorAll('.dl-svg-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const kind = btn.dataset.dlSvg;
+        return;
+      }
+      const svgBtn = e.target.closest('.dl-svg-btn');
+      if (svgBtn) {
+        const kind = svgBtn.dataset.dlSvg;
         const tag = SYMBOL_MAP[kind] ? kind : `${kind}-${currentFont}`;
         const fname = `uri-visuals-${tag}-${currentTheme}.svg`;
         downloadBlob(new Blob([makeSVG(kind, currentTheme, currentFont)], { type: 'image/svg+xml' }), fname);
         showToast(`Downloaded ${fname}`);
-      });
-    });
-    document.querySelectorAll('.dl-png-btn').forEach(btn => {
-      btn.addEventListener('click', () => downloadPNG(btn.dataset.dlPng));
+        return;
+      }
+      const pngBtn = e.target.closest('.dl-png-btn');
+      if (pngBtn) {
+        downloadPNG(pngBtn.dataset.dlPng);
+      }
     });
 
     render();
