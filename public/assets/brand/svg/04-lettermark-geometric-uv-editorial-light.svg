@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" fill="none" role="img" aria-label="U.V geometric lettermark">
+  <g id="uv-geometric" transform="translate(3.0, 0)">
+    <path data-role="fg" d="M 38 92 H 70 V 206 A 30 30 0 0 0 130 206 V 92 H 162 V 206 A 62 62 0 0 1 38 206 Z" fill="#0a0a0b"/>
+    <path data-role="fg" d="M 176 92 H 210 L 246 212 L 282 92 H 316 L 262 268 H 230 Z" fill="#0a0a0b"/>
+    <rect data-role="accent" x="169.00" y="242.00" width="26.00" height="26.00" fill="#b8893e"/>
+  </g>
+</svg>
